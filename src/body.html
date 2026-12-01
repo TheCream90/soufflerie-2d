@@ -17,14 +17,30 @@
       <button type="button" class="btn" id="btnReset">Redémarrer l'écoulement</button>
     </div>
     <div class="grp">
+      <button type="button" class="btn quiet" id="btnLesson" aria-expanded="false" aria-controls="lesson">Leçons</button>
       <button type="button" class="btn quiet" id="btnCfg" aria-expanded="false" aria-controls="cfgPop">Configurations</button>
       <button type="button" class="btn quiet" id="btnTheme" title="Changer de thème">Thème : système</button>
+      <a class="btn quiet" id="langLink" data-lang-href="" href="#" title="Version anglaise">English</a>
       <button type="button" class="btn quiet" id="btnFull" aria-pressed="false" title="Plein écran (touche F)">Plein écran</button>
     </div>
   </header>
 
   <main class="main">
     <div class="bench">
+      <section class="lesson" id="lesson" aria-label="Leçon" hidden>
+        <div class="lesson-head">
+          <label class="sub" for="lsPick">Principes du vol, leçon</label>
+          <select id="lsPick"></select>
+          <button type="button" class="btn small quiet" id="lsClose">Fermer</button>
+        </div>
+        <h2 id="lsTitle"></h2>
+        <div class="lesson-body" id="lsBody"></div>
+        <div class="lesson-nav">
+          <button type="button" class="btn small" id="lsPrev">Leçon précédente</button>
+          <button type="button" class="btn small" id="lsAct" hidden></button>
+          <button type="button" class="btn small primary" id="lsNext">Leçon suivante</button>
+        </div>
+      </section>
       <section class="stage" aria-label="Veine d'essai">
         <div class="cv">
           <canvas id="glv" class="glv" aria-hidden="true" hidden></canvas>
@@ -45,7 +61,7 @@
             <div class="tseg" id="qTool" role="group" aria-label="Outil de mesure">
               <button type="button" data-v="probe" aria-pressed="true" title="Clic : vitesse et pression en un point">Sonde</button><button type="button" data-v="rake" aria-pressed="false" title="Clic : profil de vitesse le long d'une verticale">Coupe</button>
             </div>
-            <div class="tseg"><button type="button" id="btnShot" title="Enregistrer l'image de la veine en PNG">Capture</button></div>
+            <div class="tseg"><button type="button" id="btnShot" title="Enregistrer l'image de la veine en PNG">Capture</button><button type="button" id="btnRec" aria-pressed="false" title="Filmer la veine (une minute au plus)">Vidéo</button></div>
           </div>
       </section>
 
@@ -152,6 +168,11 @@
         <summary>Exemples</summary>
         <div class="chips" id="chipsEx"></div>
       </details>
+      <details class="fold" id="foldLib">
+        <summary>Profils réels</summary>
+        <p class="note fold-note">Coordonnées de la base de l'université de l'Illinois (UIUC). Les avions cités suivent le guide de D. Lednicer.</p>
+        <div class="chips" id="chipsLib"></div>
+      </details>
       <details class="fold" id="foldVal">
         <summary>Cas de validation</summary>
         <p class="note fold-note">Réglages comparés à des mesures publiées ; l'écart s'affiche sous les mesures.</p>
@@ -189,6 +210,15 @@
     <div class="tabpane" id="tab-sim" role="tabpanel" aria-labelledby="t-sim" hidden>
       <div class="ctls"></div>
       <p class="note" id="simNote"></p>
+      <div class="blk-title">Diagnostic du matériel</div>
+      <dl class="facts" id="hwInfo"></dl>
+      <div class="row-btn"><button type="button" class="btn" id="hwBench">Mesurer la vitesse de calcul</button><button type="button" class="btn quiet" id="hwCopy">Copier le diagnostic</button></div>
+      <p class="note" id="hwState"></p>
+      <div class="blk-title">Étude de convergence</div>
+      <p class="note">Recalcule le réglage actuel sur trois grilles de plus en plus fines, au même Reynolds, puis extrapole les efforts vers une grille infiniment fine (Richardson). L'écart entre grilles mesure l'erreur due au maillage. Compter une à trois minutes.</p>
+      <div class="row-btn"><button type="button" class="btn" id="cvGo">Lancer l'étude</button></div>
+      <div class="prog" id="cvProg" hidden><div id="cvBar"></div></div>
+      <div class="cv-out" id="cvOut" aria-live="polite"></div>
       <p class="note">L'écoulement calculé est quasi incompressible. Au-delà de Mach 0,3, la portance et le moment affichés sont corrigés par la règle de Prandtl–Glauert (réglable dans l'onglet Air), sans ondes de choc.</p>
       <p class="note">Près de la paroi, la viscosité de sous-maille est amortie : la couche limite reste laminaire au lieu de subir une traînée parasite. Si un réglage extrême fait diverger le calcul, il repart tout seul avec plus de viscosité numérique.</p>
       <div class="row-btn" style="margin-top:14px"><button type="button" class="btn" id="btnDefaults">Réglages par défaut</button></div>
@@ -200,6 +230,8 @@
     <div class="row"><input type="text" id="cfgName" placeholder="Nom de la configuration" maxlength="60"><button type="button" class="btn small primary" id="cfgSave">Enregistrer</button></div>
     <ul id="cfgList"></ul>
     <p class="empty" id="cfgEmpty">Aucune configuration enregistrée dans ce navigateur.</p>
+    <div class="row"><button type="button" class="btn small primary" id="cfgShare">Copier le lien de partage</button><span class="sub" id="cfgShareState"></span></div>
+    <input type="text" id="cfgShareUrl" readonly aria-label="Lien de partage" hidden>
     <div class="row"><button type="button" class="btn small" id="cfgCopy">Copier les réglages</button><span class="sub" id="cfgCopyState"></span></div>
     <label for="cfgPaste" class="sub">Coller des réglages copiés depuis la soufflerie</label>
     <textarea id="cfgPaste" spellcheck="false"></textarea>

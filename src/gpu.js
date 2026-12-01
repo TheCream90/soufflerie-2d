@@ -18,8 +18,9 @@ function gpuSupport() {
     const dbg = gl.getExtension('WEBGL_debug_renderer_info');
     const name = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) : '';
     const soft = /swiftshader|llvmpipe|softpipe|software|basic render/i.test(name);
+    const maxTex = gl.getParameter(gl.MAX_TEXTURE_SIZE);
     const lose = gl.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext();
-    return { ok: true, soft, name };
+    return { ok: true, soft, name, maxTex };
   } catch (e) { return { ok: false, why: String(e) }; }
 }
 
@@ -202,8 +203,22 @@ void main(){
   float f[9];
   if (g.z > 0.5 || p.y == 0 || p.y == uSize.y - 1) {
     // cellule solide : équilibre au vent, ou à la vitesse de la paroi si l'aile bouge (cellule prête à être libérée)
-    vec2 us = (g.z > 0.5 && uMot > 0 && g.y < 0.5) ? wallVel(vec2(p)) : uU;
-    for (int i = 0; i < 9; i++) f[i] = feq(i, 1.0, us.x, us.y);
+    bool mov = g.z > 0.5 && uMot > 0 && g.y < 0.5;
+    vec2 us = mov ? wallVel(vec2(p)) : uU;
+    // aile en mouvement : densité reprise de l'air voisin, pour qu'une cellule libérée ne crée pas d'onde de pression
+    float r0 = 1.0;
+    if (mov) {
+      float sr = 0.0, nr = 0.0;
+      for (int d = 1; d < 9; d++) {
+        ivec2 q = p + C[d];
+        if (texelFetch(uG, q, 0).z < 0.5) {
+          vec4 a0 = texelFetch(uT0, q, 0), a1 = texelFetch(uT1, q, 0);
+          sr += a0.x + a0.y + a0.z + a0.w + a1.x + a1.y + a1.z + a1.w + texelFetch(uT2, q, 0).x; nr += 1.0;
+        }
+      }
+      if (nr > 0.0) r0 = clamp(sr / nr, 0.3, 2.0);
+    }
+    for (int i = 0; i < 9; i++) f[i] = feq(i, r0, us.x, us.y);
     if (g.z > 0.5) { o0 = vec4(f[0], f[1], f[2], f[3]); o1 = vec4(f[4], f[5], f[6], f[7]); o2 = vec4(f[8], 0.0, 0.0, 0.0); return; }
   } else if (p.x == 0) {
     vec2 nz = uTurb > 0.0 ? texelFetch(uNoise, ivec2(p.y, 0), 0).xy : vec2(0.0);

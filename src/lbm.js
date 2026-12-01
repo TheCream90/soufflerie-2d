@@ -264,14 +264,21 @@ function createLBM(NX, NY, WA, opts) {
       stamp[idx] = stampGen; cells.push(idx);
     }
     // cellules qui changent d'état
+    const mv = !!S.motion;
     for (let c = 0; c < cells.length; c++) {
       const idx = cells[c];
-      if (solid[idx] && !prev[idx]) { ux[idx] = 0; uy[idx] = 0; rho[idx] = 1; }
-      else if (!solid[idx] && prev[idx]) {
+      if (solid[idx] && !prev[idx]) { ux[idx] = 0; uy[idx] = 0; rho[idx] = 1; } else if (!solid[idx] && prev[idx]) {
         // cellule libérée : à la vitesse de la paroi qui vient de la quitter (corps en mouvement), sinon au vent
         let u = S.Ux, v = S.Uy;
-        if (S.motion) { const w = wallVel(idx % NX, (idx / NX) | 0); u = w[0]; v = w[1]; }
-        feqInto(F_, idx, 1, u, v); feqInto(G_, idx, 1, u, v);
+        const xi = idx % NX, yj = (idx / NX) | 0;
+        if (mv) { const w = wallVel(xi, yj); u = w[0]; v = w[1]; }
+        // densité reprise de l'air voisin : une maille remise à la densité du vent libre crée une onde de
+        // pression parasite, visible en pics sur les efforts à chaque maille franchie par une paroi mobile
+        let r0 = 1, sr = 0, nr = 0;
+        for (let d = 1; d < 9; d++) { const nb = idx + D2Q9.cx[d] + D2Q9.cy[d] * NX; if (!solid[nb] && !prev[nb] && rho[nb] > 0.3) { sr += rho[nb]; nr++; } }
+        if (nr) r0 = sr / nr;
+        feqInto(F_, idx, r0, u, v); feqInto(G_, idx, r0, u, v);
+        rho[idx] = r0; ux[idx] = u; uy[idx] = v;
       }
     }
     // liste des liens fluide -> paroi

@@ -100,11 +100,11 @@
     display: flex; flex-direction: column; gap: 14px;
   }
   .main > * { flex: none; }
-  .bench { width: 100%; max-width: calc((100dvh - 330px) * 2); min-width: 300px; margin-inline: auto; display: flex; flex-direction: column; }
+  .bench { width: 100%; max-width: calc((100dvh - 330px) * 1.75); min-width: 300px; margin-inline: auto; display: flex; flex-direction: column; }
 
   /* la veine d'essai */
   .stage { position: relative; background: var(--tunnel); border-radius: var(--r-m) var(--r-m) 0 0; overflow: hidden; box-shadow: var(--shadow); }
-  .stage .cv { position: relative; aspect-ratio: 2 / 1; max-width: 100%; }
+  .stage .cv { position: relative; aspect-ratio: 7 / 4; max-width: 100%; }
   .glv, #glv { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
   #view { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: crosshair; touch-action: pan-y; }
   .stage-tools {
@@ -157,7 +157,7 @@
   .warn { align-self: flex-start; font-size: 13.5px; padding: 4px 10px; border-radius: var(--r-s); background: var(--warn-bg); color: var(--warn-ink); }
 
   /* relevés */
-  .charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 14px; width: 100%; max-width: calc((100dvh - 330px) * 2); min-width: 0; margin-inline: auto; }
+  .charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 14px; width: 100%; max-width: calc((100dvh - 330px) * 1.75); min-width: 0; margin-inline: auto; }
   .card { min-width: 0; background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--r-m); padding: 12px 14px; display: flex; flex-direction: column; gap: 9px; }
   .card-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .card-head h2 { font: 700 15px/1.25 var(--f-ui); margin-right: auto; flex: 1 1 12em; min-width: 0; }
@@ -259,7 +259,27 @@
   /* plein écran : la veine occupe toute la largeur */
   .app.present { grid-template-columns: minmax(0, 1fr); }
   .app.present .panel { display: none; }
-  .app.present .bench, .app.present .charts { max-width: calc((100dvh - 210px) * 2); }
+  .lesson { background: var(--sheet); border: 1px solid var(--rule); border-left: 3px solid var(--accent); border-radius: var(--r-m); padding: 12px 16px 14px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 8px; }
+  .lesson-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .lesson-head select { min-width: 0; flex: 1 1 200px; max-width: 420px; }
+  .lesson-head .btn { margin-left: auto; }
+  .lesson h2 { margin: 0; font-size: 17px; }
+  .lesson-body { font-size: 14px; line-height: 1.5; color: var(--ink-2); max-width: 75ch; }
+  .lesson-body p { margin: 0 0 6px; }
+  .lesson-body ul { margin: 4px 0 0; padding-left: 20px; }
+  .lesson-body li { margin: 2px 0; }
+  .lesson-body strong { color: var(--ink); }
+  .lesson-nav { display: flex; gap: 8px; flex-wrap: wrap; }
+  .lesson-nav #lsNext { margin-left: auto; }
+  #btnRec[aria-pressed="true"] { color: #fff; background: #b3261e; }
+  .cv-out { font-size: 13px; color: var(--ink-2); }
+  .cv-out table { width: 100%; border-collapse: collapse; margin: 8px 0; font-variant-numeric: tabular-nums; }
+  .cv-out th, .cv-out td { text-align: right; padding: 4px 6px; border-bottom: 1px solid var(--rule); }
+  .cv-out th:first-child, .cv-out td:first-child { text-align: left; }
+  .cv-out th { font-weight: 600; color: var(--ink-3); font-size: 12px; }
+  .cv-out tr.ext td { font-weight: 700; color: var(--ink); border-bottom: 0; }
+  .cv-out p { margin: 6px 0; line-height: 1.45; }
+  .app.present .bench, .app.present .charts { max-width: calc((100dvh - 210px) * 1.75); }
 
   /* ---------- écrans étroits ---------- */
   @media (max-width: 980px) {
@@ -305,14 +325,30 @@
       <button type="button" class="btn" id="btnReset">Redémarrer l'écoulement</button>
     </div>
     <div class="grp">
+      <button type="button" class="btn quiet" id="btnLesson" aria-expanded="false" aria-controls="lesson">Leçons</button>
       <button type="button" class="btn quiet" id="btnCfg" aria-expanded="false" aria-controls="cfgPop">Configurations</button>
       <button type="button" class="btn quiet" id="btnTheme" title="Changer de thème">Thème : système</button>
+      <a class="btn quiet" id="langLink" data-lang-href="en/" href="#" title="Version anglaise">English</a>
       <button type="button" class="btn quiet" id="btnFull" aria-pressed="false" title="Plein écran (touche F)">Plein écran</button>
     </div>
   </header>
 
   <main class="main">
     <div class="bench">
+      <section class="lesson" id="lesson" aria-label="Leçon" hidden>
+        <div class="lesson-head">
+          <label class="sub" for="lsPick">Principes du vol, leçon</label>
+          <select id="lsPick"></select>
+          <button type="button" class="btn small quiet" id="lsClose">Fermer</button>
+        </div>
+        <h2 id="lsTitle"></h2>
+        <div class="lesson-body" id="lsBody"></div>
+        <div class="lesson-nav">
+          <button type="button" class="btn small" id="lsPrev">Leçon précédente</button>
+          <button type="button" class="btn small" id="lsAct" hidden></button>
+          <button type="button" class="btn small primary" id="lsNext">Leçon suivante</button>
+        </div>
+      </section>
       <section class="stage" aria-label="Veine d'essai">
         <div class="cv">
           <canvas id="glv" class="glv" aria-hidden="true" hidden></canvas>
@@ -333,7 +369,7 @@
             <div class="tseg" id="qTool" role="group" aria-label="Outil de mesure">
               <button type="button" data-v="probe" aria-pressed="true" title="Clic : vitesse et pression en un point">Sonde</button><button type="button" data-v="rake" aria-pressed="false" title="Clic : profil de vitesse le long d'une verticale">Coupe</button>
             </div>
-            <div class="tseg"><button type="button" id="btnShot" title="Enregistrer l'image de la veine en PNG">Capture</button></div>
+            <div class="tseg"><button type="button" id="btnShot" title="Enregistrer l'image de la veine en PNG">Capture</button><button type="button" id="btnRec" aria-pressed="false" title="Filmer la veine (une minute au plus)">Vidéo</button></div>
           </div>
       </section>
 
@@ -440,6 +476,11 @@
         <summary>Exemples</summary>
         <div class="chips" id="chipsEx"></div>
       </details>
+      <details class="fold" id="foldLib">
+        <summary>Profils réels</summary>
+        <p class="note fold-note">Coordonnées de la base de l'université de l'Illinois (UIUC). Les avions cités suivent le guide de D. Lednicer.</p>
+        <div class="chips" id="chipsLib"></div>
+      </details>
       <details class="fold" id="foldVal">
         <summary>Cas de validation</summary>
         <p class="note fold-note">Réglages comparés à des mesures publiées ; l'écart s'affiche sous les mesures.</p>
@@ -477,6 +518,15 @@
     <div class="tabpane" id="tab-sim" role="tabpanel" aria-labelledby="t-sim" hidden>
       <div class="ctls"></div>
       <p class="note" id="simNote"></p>
+      <div class="blk-title">Diagnostic du matériel</div>
+      <dl class="facts" id="hwInfo"></dl>
+      <div class="row-btn"><button type="button" class="btn" id="hwBench">Mesurer la vitesse de calcul</button><button type="button" class="btn quiet" id="hwCopy">Copier le diagnostic</button></div>
+      <p class="note" id="hwState"></p>
+      <div class="blk-title">Étude de convergence</div>
+      <p class="note">Recalcule le réglage actuel sur trois grilles de plus en plus fines, au même Reynolds, puis extrapole les efforts vers une grille infiniment fine (Richardson). L'écart entre grilles mesure l'erreur due au maillage. Compter une à trois minutes.</p>
+      <div class="row-btn"><button type="button" class="btn" id="cvGo">Lancer l'étude</button></div>
+      <div class="prog" id="cvProg" hidden><div id="cvBar"></div></div>
+      <div class="cv-out" id="cvOut" aria-live="polite"></div>
       <p class="note">L'écoulement calculé est quasi incompressible. Au-delà de Mach 0,3, la portance et le moment affichés sont corrigés par la règle de Prandtl–Glauert (réglable dans l'onglet Air), sans ondes de choc.</p>
       <p class="note">Près de la paroi, la viscosité de sous-maille est amortie : la couche limite reste laminaire au lieu de subir une traînée parasite. Si un réglage extrême fait diverger le calcul, il repart tout seul avec plus de viscosité numérique.</p>
       <div class="row-btn" style="margin-top:14px"><button type="button" class="btn" id="btnDefaults">Réglages par défaut</button></div>
@@ -488,6 +538,8 @@
     <div class="row"><input type="text" id="cfgName" placeholder="Nom de la configuration" maxlength="60"><button type="button" class="btn small primary" id="cfgSave">Enregistrer</button></div>
     <ul id="cfgList"></ul>
     <p class="empty" id="cfgEmpty">Aucune configuration enregistrée dans ce navigateur.</p>
+    <div class="row"><button type="button" class="btn small primary" id="cfgShare">Copier le lien de partage</button><span class="sub" id="cfgShareState"></span></div>
+    <input type="text" id="cfgShareUrl" readonly aria-label="Lien de partage" hidden>
     <div class="row"><button type="button" class="btn small" id="cfgCopy">Copier les réglages</button><span class="sub" id="cfgCopyState"></span></div>
     <label for="cfgPaste" class="sub">Coller des réglages copiés depuis la soufflerie</label>
     <textarea id="cfgPaste" spellcheck="false"></textarea>
@@ -496,7 +548,7 @@
 </div>
 
 <script>
-const WASM_B64 = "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QzmO4z2UOAIAICggJGoiKCAhIFOSQwAAQECUIlVDAAAAP5QgVZQgVUMAAIA/kpIgVJNDOY7jPJQ4AgAgKCAkaiIoIFMgIZNDAABAQJQiVUMAAAA/lCBVlCBVQwAAgD+SkiBUk0M5juM8lDgCACAoICRqIiggIYwgU5NDAABAQJQiVUMAAAA/lCBVlCBVQwAAgD+SkiBUk0M5juM8lDgCACAoICRqIiggISBTk0MAAEBAlCIhQwAAAD+UICGUICFDAACAP5KSIFSTQzmO4zyUOAIAICggLmoiKEEEaiAoKgIAOAIAICggJGoiKEEEaiAoKgIAOAIAICggJGoiKEEEaiAoKgIAOAIAICggJGoiKEEEaiAoKgIAOAIAICggJGoiKEEEaiAoKgIAOAIAICggJGoiKEEEaiAoKgIAOAIAICggJGoiKEEEaiAoKgIAOAIAICggJGoiKEEEaiAoKgIAOAIAICggJGoiKEEEaiAoKgIAOAIAICYgLGohJiAlQQRqISUgKkF/aiIqDQALCwJAIAlBAUgNACAKQQJ0ISQgCSA4QX9qbEECdCEoIDAhCgNAIApBACoCkO6ejwAiITgCACAKIChqIiUgITgCACAKICRqIiZBACoClO6ejwAiITgCACAlICRqIiUgITgCACAmICRqIiZBACoCmO6ejwAiITgCACAlICRqIiUgITgCACAmICRqIiZBACoCnO6ejwAiITgCACAlICRqIiUgITgCACAmICRqIiZBACoCoO6ejwAiITgCACAlICRqIiUgITgCACAmICRqIiZBACoCpO6ejwAiITgCACAlICRqIiUgITgCACAmICRqIiZBACoCqO6ejwAiITgCACAlICRqIiUgITgCACAmICRqIiZBACoCrO6ejwAiITgCACAlICRqIiUgITgCACAmICRqQQAqArDuno8AIiE4AgAgJSAkaiAhOAIAIApBBGohCiAJQX9qIgkNAAsLQQAgCDYCuImAgABBACAwNgK0iYCAAAsLygECAEGACAu0AQAAAAABAAAAAAAAAP////8AAAAAAQAAAP//////////AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAD/////AQAAAAEAAAD//////////wAAAAAAAAAAAAAAADmO4z45juM9OY7jPTmO4z05juM9OY7jPDmO4zw5juM8OY7jPAAAAAAAAAAAAAAAAAAAAAADAAAABAAAAAEAAAACAAAABwAAAAgAAAAFAAAABgAAAABBtAkLCNAEAADQzK8AAKoCBG5hbWUAEA9sYm1fa2VybmVsLndhc20B6QEeAAZtZW1zZXQBBm1lbWNweQIEaW5pdAMEcF9mMAQEcF9nMAUFcF9jdXIGBXBfcmhvBwRwX3V4CARwX3V5CQhwX3Nwb25nZQoFcF9kbXALBnBfd3RhdQwHcF9zb2xpZA0HcF9saW5rWA4HcF9saW5rQg8HcF9saW5rRBAHcF9saW5rUREHcF9saW5rTxIEcF9uVRMEcF9uVhQFcF9wYXIVBXBfcmVzFglzZXRfbGlua3MXCXN3YXBfYnVmcxgFY2hlY2sZBHBfc20aBHBfaHUbCnNtb2tlX3N0ZXAcBmFkdmVjdB0Ec3RlcAcSAQAPX19zdGFja19wb2ludGVyCRECAAcucm9kYXRhAQUuZGF0YQA4CXByb2R1Y2VycwEMcHJvY2Vzc2VkLWJ5AQxVYnVudHUgY2xhbmcRMTguMS4zICgxdWJ1bnR1MSkANQ90YXJnZXRfZmVhdHVyZXMDKw9tdXRhYmxlLWdsb2JhbHMrCHNpZ24tZXh0KwdzaW1kMTI4";
+const WASM_B64 = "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";
 </script>
 <script>
 /* ------------------------------------------------------------------
@@ -765,14 +817,21 @@ function createLBM(NX, NY, WA, opts) {
       stamp[idx] = stampGen; cells.push(idx);
     }
     // cellules qui changent d'état
+    const mv = !!S.motion;
     for (let c = 0; c < cells.length; c++) {
       const idx = cells[c];
-      if (solid[idx] && !prev[idx]) { ux[idx] = 0; uy[idx] = 0; rho[idx] = 1; }
-      else if (!solid[idx] && prev[idx]) {
+      if (solid[idx] && !prev[idx]) { ux[idx] = 0; uy[idx] = 0; rho[idx] = 1; } else if (!solid[idx] && prev[idx]) {
         // cellule libérée : à la vitesse de la paroi qui vient de la quitter (corps en mouvement), sinon au vent
         let u = S.Ux, v = S.Uy;
-        if (S.motion) { const w = wallVel(idx % NX, (idx / NX) | 0); u = w[0]; v = w[1]; }
-        feqInto(F_, idx, 1, u, v); feqInto(G_, idx, 1, u, v);
+        const xi = idx % NX, yj = (idx / NX) | 0;
+        if (mv) { const w = wallVel(xi, yj); u = w[0]; v = w[1]; }
+        // densité reprise de l'air voisin : une maille remise à la densité du vent libre crée une onde de
+        // pression parasite, visible en pics sur les efforts à chaque maille franchie par une paroi mobile
+        let r0 = 1, sr = 0, nr = 0;
+        for (let d = 1; d < 9; d++) { const nb = idx + D2Q9.cx[d] + D2Q9.cy[d] * NX; if (!solid[nb] && !prev[nb] && rho[nb] > 0.3) { sr += rho[nb]; nr++; } }
+        if (nr) r0 = sr / nr;
+        feqInto(F_, idx, r0, u, v); feqInto(G_, idx, r0, u, v);
+        rho[idx] = r0; ux[idx] = u; uy[idx] = v;
       }
     }
     // liste des liens fluide -> paroi
@@ -1173,8 +1232,9 @@ function gpuSupport() {
     const dbg = gl.getExtension('WEBGL_debug_renderer_info');
     const name = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) : '';
     const soft = /swiftshader|llvmpipe|softpipe|software|basic render/i.test(name);
+    const maxTex = gl.getParameter(gl.MAX_TEXTURE_SIZE);
     const lose = gl.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext();
-    return { ok: true, soft, name };
+    return { ok: true, soft, name, maxTex };
   } catch (e) { return { ok: false, why: String(e) }; }
 }
 
@@ -1357,8 +1417,22 @@ void main(){
   float f[9];
   if (g.z > 0.5 || p.y == 0 || p.y == uSize.y - 1) {
     // cellule solide : équilibre au vent, ou à la vitesse de la paroi si l'aile bouge (cellule prête à être libérée)
-    vec2 us = (g.z > 0.5 && uMot > 0 && g.y < 0.5) ? wallVel(vec2(p)) : uU;
-    for (int i = 0; i < 9; i++) f[i] = feq(i, 1.0, us.x, us.y);
+    bool mov = g.z > 0.5 && uMot > 0 && g.y < 0.5;
+    vec2 us = mov ? wallVel(vec2(p)) : uU;
+    // aile en mouvement : densité reprise de l'air voisin, pour qu'une cellule libérée ne crée pas d'onde de pression
+    float r0 = 1.0;
+    if (mov) {
+      float sr = 0.0, nr = 0.0;
+      for (int d = 1; d < 9; d++) {
+        ivec2 q = p + C[d];
+        if (texelFetch(uG, q, 0).z < 0.5) {
+          vec4 a0 = texelFetch(uT0, q, 0), a1 = texelFetch(uT1, q, 0);
+          sr += a0.x + a0.y + a0.z + a0.w + a1.x + a1.y + a1.z + a1.w + texelFetch(uT2, q, 0).x; nr += 1.0;
+        }
+      }
+      if (nr > 0.0) r0 = clamp(sr / nr, 0.3, 2.0);
+    }
+    for (int i = 0; i < 9; i++) f[i] = feq(i, r0, us.x, us.y);
     if (g.z > 0.5) { o0 = vec4(f[0], f[1], f[2], f[3]); o1 = vec4(f[4], f[5], f[6], f[7]); o2 = vec4(f[8], 0.0, 0.0, 0.0); return; }
   } else if (p.x == 0) {
     vec2 nz = uTurb > 0.0 ? texelFetch(uNoise, ivec2(p.y, 0), 0).xy : vec2(0.0);
@@ -2031,22 +2105,24 @@ void main(){
 
 </script>
 <script>
-/* ------------------------------------------------------------------
-   Soufflerie 2D : interface, rendu, mesures.
-   Dépend de createLBM / buildAirfoil / alphaL0 / atmosphere (lbm.js).
------------------------------------------------------------------- */
+const AIRFOIL_LIB = [{"k":"clarky","name":"Clark Y","sub":"Ryan NYP « Spirit of St. Louis » (1927)","dat":"1 0.0005993\n0.99 0.002969\n0.98 0.0053335\n0.97 0.0076868\n0.96 0.0100232\n0.94 0.0146239\n0.92 0.0191156\n0.9 0.0235025\n0.88 0.0277891\n0.86 0.031974\n0.84 0.0360536\n0.82 0.0400245\n0.8 0.0438836\n0.78 0.0476281\n0.76 0.0512565\n0.74 0.0547675\n0.72 0.0581599\n0.7 0.0614329\n0.68 0.0645843\n0.66 0.0676046\n0.64 0.0704822\n0.62 0.0732055\n0.6 0.0757633\n0.58 0.0781451\n0.56 0.080348\n0.54 0.0823712\n0.52 0.0842145\n0.5 0.0858772\n0.48 0.0873572\n0.46 0.0886427\n0.44 0.0897175\n0.42 0.0905657\n0.4 0.0911712\n0.38 0.0915212\n0.36 0.0916266\n0.34 0.0915079\n0.32 0.0911857\n0.3 0.0906804\n0.28 0.0900016\n0.26 0.089084\n0.24 0.0878308\n0.22 0.0861433\n0.2 0.0839202\n0.18 0.0810687\n0.16 0.0775707\n0.14 0.073436\n0.12 0.0686204\n0.1 0.0629981\n0.08 0.0564308\n0.06 0.0487571\n0.05 0.0442753\n0.04 0.0391283\n0.03 0.0330215\n0.02 0.0253735\n0.012 0.0178581\n0.008 0.013735\n0.004 0.0089238\n0.002 0.0058025\n0.001 0.0037271\n0.0005 0.002339\n0 0\n0.0005 -0.00467\n0.001 -0.0059418\n0.002 -0.0078113\n0.004 -0.0105126\n0.008 -0.0142862\n0.012 -0.0169733\n0.02 -0.0202723\n0.03 -0.0226056\n0.04 -0.0245211\n0.05 -0.0260452\n0.06 -0.0271277\n0.08 -0.0284595\n0.1 -0.0293786\n0.12 -0.0299633\n0.14 -0.0302404\n0.16 -0.0302546\n0.18 -0.030049\n0.2 -0.0296656\n0.22 -0.0291445\n0.24 -0.0285181\n0.26 -0.0278164\n0.28 -0.0270696\n0.3 -0.0263079\n0.32 -0.0255565\n0.34 -0.0248176\n0.36 -0.024087\n0.38 -0.0233606\n0.4 -0.0226341\n0.42 -0.0219042\n0.44 -0.0211708\n0.46 -0.0204353\n0.48 -0.0196986\n0.5 -0.0189619\n0.52 -0.0182262\n0.54 -0.0174914\n0.56 -0.0167572\n0.58 -0.0160232\n0.6 -0.0152893\n0.62 -0.0145551\n0.64 -0.0138207\n0.66 -0.0130862\n0.68 -0.0123515\n0.7 -0.0116169\n0.72 -0.0108823\n0.74 -0.0101478\n0.76 -0.0094133\n0.78 -0.0086788\n0.8 -0.0079443\n0.82 -0.0072098\n0.84 -0.0064753\n0.86 -0.0057408\n0.88 -0.0050063\n0.9 -0.0042718\n0.92 -0.0035373\n0.94 -0.0028028\n0.96 -0.0020683\n0.97 -0.0017011\n0.98 -0.0013339\n0.99 -0.0009666\n1 -0.0005993"},{"k":"usa35b","name":"USA 35B","sub":"Piper J-3 Cub et PA-18 Super Cub","dat":"1 -0.0251\n0.95 -0.0126\n0.9 -0.0004\n0.8 0.0226\n0.7 0.0432\n0.6 0.0605\n0.5 0.0757\n0.4 0.0866\n0.3 0.09\n0.2 0.0852\n0.15 0.078\n0.1 0.0669\n0.075 0.0589\n0.05 0.0476\n0.025 0.0335\n0.0125 0.0239\n0 0\n0.0125 -0.0173\n0.025 -0.0213\n0.05 -0.0248\n0.075 -0.0262\n0.1 -0.0269\n0.15 -0.0276\n0.2 -0.027\n0.3 -0.0261\n0.4 -0.025\n0.5 -0.0237\n0.6 -0.0231\n0.7 -0.0234\n0.8 -0.0241\n0.9 -0.0256\n0.95 -0.0264\n1 -0.0276"},{"k":"ls417","name":"NASA GA(W)-1","sub":"LS(1)-0417, Piper PA-38 Tomahawk","dat":"1 -0.00074\n0.975 0.00604\n0.95 0.01287\n0.925 0.01965\n0.9 0.02639\n0.875 0.03313\n0.85 0.03983\n0.825 0.04644\n0.8 0.05291\n0.775 0.05913\n0.75 0.06517\n0.725 0.07096\n0.7 0.07639\n0.675 0.08144\n0.65 0.08604\n0.625 0.09013\n0.6 0.09374\n0.575 0.09674\n0.55 0.09917\n0.5 0.10269\n0.45 0.10456\n0.4 0.105\n0.35 0.10409\n0.3 0.10169\n0.25 0.09778\n0.2 0.09209\n0.175 0.08848\n0.15 0.08413\n0.125 0.07909\n0.1 0.07309\n0.075 0.06561\n0.05 0.056\n0.0375 0.04974\n0.025 0.04165\n0.0125 0.03069\n0.005 0.02035\n0.002 0.013\n0 0\n0.002 -0.00974\n0.005 -0.01444\n0.0125 -0.02052\n0.025 -0.02691\n0.0375 -0.03191\n0.05 -0.03569\n0.075 -0.04209\n0.1 -0.047\n0.125 -0.05087\n0.15 -0.05426\n0.175 -0.057\n0.2 -0.05926\n0.25 -0.06265\n0.3 -0.06448\n0.35 -0.06517\n0.4 -0.06483\n0.45 -0.06344\n0.5 -0.06091\n0.55 -0.05683\n0.575 -0.05396\n0.6 -0.05061\n0.625 -0.04678\n0.65 -0.04265\n0.675 -0.0383\n0.7 -0.03383\n0.725 -0.0293\n0.75 -0.02461\n0.775 -0.0203\n0.8 -0.01587\n0.825 -0.01191\n0.85 -0.00852\n0.875 -0.00565\n0.9 -0.00352\n0.925 -0.00248\n0.95 -0.00257\n0.975 -0.00396\n1 -0.00783"},{"k":"nlf416","name":"NASA NLF(1)-0416","sub":"laminaire naturel, aviation légère","dat":"1 0\n0.99656 0.00098\n0.98686 0.00398\n0.97197 0.00862\n0.95224 0.014\n0.92749 0.01974\n0.89779 0.02594\n0.86357 0.03265\n0.8253 0.03977\n0.7835 0.04724\n0.73872 0.05493\n0.69155 0.06272\n0.64262 0.07047\n0.59256 0.07801\n0.54204 0.08515\n0.49172 0.09166\n0.44227 0.09729\n0.39438 0.10162\n0.34839 0.10405\n0.30422 0.10425\n0.26187 0.10247\n0.22169 0.09892\n0.18404 0.09374\n0.14925 0.08707\n0.11761 0.07904\n0.08936 0.06984\n0.06471 0.05964\n0.04383 0.0487\n0.02687 0.03729\n0.01393 0.02573\n0.00509 0.01446\n0.00049 0.00403\n0 0\n0.00073 -0.00439\n0.00709 -0.01154\n0.01956 -0.01883\n0.03708 -0.02594\n0.05933 -0.03254\n0.08609 -0.03847\n0.11708 -0.04361\n0.152 -0.04787\n0.1905 -0.05121\n0.23218 -0.05357\n0.27659 -0.05494\n0.32326 -0.05529\n0.37167 -0.05462\n0.42127 -0.05291\n0.4715 -0.05009\n0.52175 -0.04614\n0.57122 -0.04063\n0.62019 -0.0325\n0.67014 -0.02231\n0.72107 -0.01221\n0.77156 -0.00364\n0.82012 0.00278\n0.86536 0.00667\n0.90576 0.00792\n0.93978 0.00696\n0.96638 0.00478\n0.9852 0.00242\n0.99633 0.00065\n1 0"},{"k":"naca632615","name":"NACA 63₂-615","sub":"série 6, laminaire","dat":"1 0\n0.95042 0.01245\n0.90089 0.02398\n0.85127 0.03555\n0.80153 0.04693\n0.75163 0.058\n0.70159 0.06847\n0.65139 0.07809\n0.60105 0.08665\n0.55058 0.09393\n0.5 0.09974\n0.44932 0.10384\n0.39857 0.10598\n0.34778 0.10587\n0.297 0.10331\n0.24625 0.0983\n0.19558 0.09066\n0.14504 0.0801\n0.09473 0.06578\n0.06973 0.05667\n0.04492 0.0456\n0.0205 0.03129\n0.00866 0.02159\n0.00418 0.01634\n0.00205 0.01317\n0 0\n0.00795 -0.01017\n0.01082 -0.01214\n0.01634 -0.01517\n0.0295 -0.02013\n0.05508 -0.02664\n0.08027 -0.03123\n0.10527 -0.03476\n0.15496 -0.03972\n0.20442 -0.0429\n0.25375 -0.0446\n0.303 -0.04499\n0.35222 -0.04407\n0.40143 -0.04172\n0.45068 -0.03814\n0.5 -0.03356\n0.54942 -0.02823\n0.59895 -0.02239\n0.64861 -0.01629\n0.69841 -0.01015\n0.74837 -0.0043\n0.79847 0.00083\n0.84873 0.00483\n0.89911 0.00704\n0.94958 0.00651\n1 0"},{"k":"goe398","name":"Göttingen 398","sub":"profil historique allemand","dat":"1 0\n0.95 0.0146\n0.9 0.0277\n0.8 0.0519\n0.7 0.0741\n0.6 0.0928\n0.5 0.107\n0.4 0.1147\n0.3 0.1169\n0.2 0.1091\n0.15 0.1002\n0.1 0.0858\n0.075 0.0751\n0.05 0.0619\n0.025 0.0457\n0.0125 0.03435\n0 0\n0.0125 -0.01215\n0.025 -0.0168\n0.05 -0.0216\n0.075 -0.0239\n0.1 -0.0252\n0.15 -0.0258\n0.2 -0.0244\n0.3 -0.0216\n0.4 -0.01767\n0.5 -0.0135\n0.6 -0.0097\n0.7 -0.0069\n0.8 -0.0051\n0.9 -0.0033\n0.95 -0.0029\n1 0"},{"k":"raf15","name":"RAF 15","sub":"profil très mince, Royal Aircraft Factory","dat":"1 0\n0.95 0.01199\n0.9 0.01808\n0.8 0.02846\n0.7 0.03664\n0.6 0.04332\n0.5 0.0488\n0.4 0.05318\n0.3 0.05566\n0.2 0.05524\n0.15 0.05203\n0.1 0.04592\n0.05 0.03471\n0.025 0.02556\n0.0125 0.01858\n0 0\n0.0125 -0.00792\n0.025 -0.01044\n0.05 -0.01349\n0.1 -0.01478\n0.15 -0.01287\n0.2 -0.00906\n0.3 -0.00354\n0.4 -0.00292\n0.5 -0.0054\n0.6 -0.00858\n0.7 -0.01066\n0.8 -0.00974\n0.9 -0.00792\n0.95 -0.00651\n1 0"},{"k":"e387","name":"Eppler 387","sub":"référence des essais à bas Reynolds","dat":"1 0\n0.99677 0.00043\n0.98729 0.0018\n0.97198 0.00423\n0.95128 0.00763\n0.92554 0.01184\n0.8951 0.01679\n0.86035 0.02242\n0.82183 0.02866\n0.78007 0.0354\n0.73567 0.04249\n0.68922 0.04975\n0.64136 0.05696\n0.59272 0.0639\n0.54394 0.0702\n0.49549 0.07546\n0.44767 0.07936\n0.40077 0.08173\n0.35505 0.08247\n0.31078 0.08156\n0.26813 0.07908\n0.22742 0.07529\n0.18906 0.07037\n0.15345 0.06448\n0.12094 0.05775\n0.09185 0.05033\n0.06643 0.04238\n0.04493 0.03408\n0.02748 0.02562\n0.01423 0.01726\n0.00519 0.00931\n0.00044 0.00234\n0.00091 -0.00286\n0.00717 -0.00682\n0.0189 -0.01017\n0.03596 -0.01265\n0.05827 -0.01425\n0.08569 -0.015\n0.118 -0.01502\n0.1549 -0.01441\n0.19599 -0.01329\n0.24083 -0.01177\n0.28892 -0.00998\n0.33968 -0.00804\n0.39252 -0.00605\n0.44679 -0.0041\n0.50182 -0.00228\n0.55694 -0.00065\n0.61147 0.00074\n0.66472 0.00186\n0.71602 0.00268\n0.76475 0.0032\n0.81027 0.00342\n0.85202 0.00337\n0.88944 0.00307\n0.92205 0.00258\n0.94942 0.00196\n0.97118 0.00132\n0.98705 0.00071\n0.99674 0.00021\n1 0"},{"k":"s1223","name":"Selig S1223","sub":"très forte portance à bas Reynolds","dat":"1 0\n0.99747 0.00201\n0.99393 0.00516\n0.99051 0.00832\n0.98713 0.01136\n0.98372 0.0142\n0.98023 0.01683\n0.97659 0.01927\n0.97274 0.02159\n0.96866 0.02381\n0.96432 0.02599\n0.95969 0.02815\n0.95476 0.03032\n0.94953 0.03251\n0.94399 0.03472\n0.93812 0.03696\n0.93193 0.03922\n0.92539 0.0415\n0.91851 0.04382\n0.91131 0.04614\n0.90379 0.04849\n0.89597 0.05084\n0.88788 0.05319\n0.87952 0.05554\n0.87094 0.05787\n0.86215 0.0602\n0.85318 0.0625\n0.84405 0.06477\n0.83477 0.06701\n0.82536 0.06923\n0.81583 0.07141\n0.8062 0.07356\n0.79648 0.07568\n0.78668 0.07776\n0.7768 0.07981\n0.76686 0.08182\n0.75687 0.08379\n0.74684 0.08573\n0.73676 0.08763\n0.72664 0.08949\n0.71648 0.09132\n0.70627 0.09311\n0.69603 0.09487\n0.68577 0.0966\n0.67548 0.09829\n0.66517 0.09994\n0.65483 0.10156\n0.64445 0.10315\n0.63405 0.1047\n0.62361 0.10623\n0.61316 0.10773\n0.60269 0.1092\n0.59221 0.11063\n0.58171 0.11204\n0.57119 0.11341\n0.56065 0.11476\n0.55009 0.11608\n0.5395 0.11737\n0.52891 0.11864\n0.51831 0.11988\n0.50773 0.12109\n0.49718 0.12227\n0.48665 0.12342\n0.47617 0.12453\n0.46571 0.12561\n0.45531 0.12664\n0.44496 0.12764\n0.43469 0.12859\n0.4245 0.12949\n0.4144 0.13034\n0.40438 0.13113\n0.39446 0.13187\n0.38463 0.13254\n0.3749 0.13314\n0.3653 0.13368\n0.35582 0.13414\n0.34643 0.13452\n0.33713 0.13483\n0.32789 0.13506\n0.31875 0.13521\n0.30974 0.1353\n0.30093 0.13531\n0.29232 0.13524\n0.28393 0.13506\n0.27572 0.13479\n0.26767 0.1344\n0.25973 0.13391\n0.25189 0.13331\n0.24412 0.13259\n0.2364 0.13176\n0.22872 0.13081\n0.22109 0.12976\n0.21353 0.1286\n0.20605 0.12734\n0.19863 0.12597\n0.19126 0.12449\n0.18393 0.12289\n0.17664 0.12119\n0.16939 0.11938\n0.16221 0.11748\n0.15511 0.11548\n0.14811 0.11339\n0.1412 0.11122\n0.1344 0.10896\n0.12771 0.10663\n0.12117 0.10423\n0.11478 0.10178\n0.10856 0.09927\n0.10251 0.09671\n0.09664 0.09411\n0.09096 0.09146\n0.08546 0.0888\n0.08017 0.08611\n0.07509 0.08342\n0.07023 0.08073\n0.06558 0.07806\n0.06116 0.07539\n0.05696 0.07276\n0.05297 0.07015\n0.0492 0.06757\n0.04563 0.06503\n0.04225 0.06254\n0.03907 0.06009\n0.03608 0.0577\n0.03327 0.05536\n0.03064 0.05306\n0.02817 0.05082\n0.02586 0.04862\n0.0237 0.04645\n0.02168 0.04433\n0.01979 0.04224\n0.01803 0.04019\n0.01639 0.03817\n0.01485 0.03618\n0.01341 0.03422\n0.01207 0.03229\n0.01082 0.0304\n0.00966 0.02854\n0.00858 0.02672\n0.00757 0.02493\n0.00664 0.02318\n0.00578 0.02147\n0.00499 0.01978\n0.00427 0.01813\n0.0036 0.0165\n0.003 0.01491\n0.00246 0.01334\n0.00197 0.0118\n0.00154 0.01029\n0.00116 0.00881\n0.00083 0.00736\n0.00056 0.00594\n0.00034 0.00456\n0.00017 0.0032\n6e-05 0.00187\n-1e-05 0.00056\n-2e-05 -0.00073\n3e-05 -0.00202\n0.00012 -0.00329\n0.00027 -0.00455\n0.00048 -0.00581\n0.00074 -0.00706\n0.00108 -0.00826\n0.00152 -0.00939\n0.00208 -0.01044\n0.00279 -0.01137\n0.00365 -0.01218\n0.00466 -0.01288\n0.00579 -0.01348\n0.00702 -0.01398\n0.00832 -0.0144\n0.00968 -0.01473\n0.0111 -0.015\n0.01258 -0.01519\n0.01412 -0.01533\n0.01575 -0.01543\n0.01745 -0.01551\n0.01924 -0.01559\n0.02112 -0.01566\n0.02309 -0.01572\n0.02517 -0.01578\n0.02735 -0.01582\n0.02965 -0.01584\n0.03208 -0.01583\n0.03466 -0.01579\n0.0374 -0.01572\n0.04033 -0.01561\n0.04348 -0.01546\n0.04689 -0.01529\n0.05056 -0.01508\n0.05454 -0.01483\n0.05884 -0.01454\n0.06349 -0.0142\n0.0685 -0.01381\n0.07393 -0.01335\n0.07979 -0.01281\n0.08611 -0.0122\n0.0929 -0.0115\n0.10014 -0.01072\n0.10779 -0.00985\n0.11577 -0.00889\n0.12401 -0.00786\n0.13243 -0.00674\n0.14099 -0.00551\n0.14971 -0.00418\n0.15864 -0.00272\n0.16782 -0.00115\n0.17729 0.00055\n0.18708 0.00237\n0.1972 0.00429\n0.20761 0.00627\n0.2182 0.00829\n0.22887 0.01032\n0.23955 0.01235\n0.25022 0.01436\n0.26085 0.01635\n0.27145 0.01831\n0.28201 0.02024\n0.29253 0.02214\n0.30301 0.024\n0.31345 0.02582\n0.32386 0.02761\n0.33424 0.02935\n0.34459 0.03105\n0.35492 0.03271\n0.36523 0.03433\n0.37552 0.0359\n0.38578 0.03743\n0.39602 0.03892\n0.40624 0.04036\n0.41645 0.04175\n0.42665 0.0431\n0.43684 0.0444\n0.44702 0.04565\n0.45718 0.04686\n0.46732 0.04802\n0.47745 0.04913\n0.48755 0.05019\n0.49764 0.0512\n0.50771 0.05215\n0.51777 0.05305\n0.52782 0.0539\n0.53786 0.0547\n0.54789 0.05545\n0.55791 0.05614\n0.56791 0.05678\n0.5779 0.05736\n0.58787 0.05789\n0.59782 0.05836\n0.60775 0.05878\n0.61765 0.05913\n0.62753 0.05943\n0.63739 0.05967\n0.64723 0.05985\n0.65704 0.05997\n0.66683 0.06003\n0.67658 0.06003\n0.68632 0.05996\n0.69602 0.05983\n0.70569 0.05964\n0.71533 0.05938\n0.72493 0.05906\n0.73448 0.05867\n0.744 0.05822\n0.75346 0.0577\n0.76286 0.05711\n0.77221 0.05645\n0.7815 0.05573\n0.79072 0.05493\n0.79989 0.05406\n0.80898 0.05312\n0.818 0.05211\n0.82692 0.05103\n0.83575 0.04987\n0.84447 0.04865\n0.85308 0.04736\n0.86155 0.046\n0.86989 0.04457\n0.87807 0.04308\n0.8861 0.04152\n0.89394 0.03991\n0.9016 0.03824\n0.90904 0.03651\n0.91627 0.03474\n0.92325 0.03293\n0.92997 0.03107\n0.93644 0.02918\n0.94265 0.02725\n0.94859 0.02527\n0.95429 0.02326\n0.95975 0.02119\n0.96498 0.01905\n0.97002 0.01685\n0.97487 0.01456\n0.97958 0.01219\n0.98415 0.00972\n0.98861 0.00714\n0.99298 0.0045\n0.99724 0.00181\n1 0"},{"k":"fx63137","name":"Wortmann FX 63-137","sub":"forte portance, vol lent","dat":"1 0\n0.99893 0.00082\n0.99572 0.00249\n0.99039 0.00501\n0.98296 0.00818\n0.97347 0.01189\n0.96194 0.01601\n0.94844 0.02043\n0.93301 0.02516\n0.91573 0.03018\n0.89668 0.03553\n0.87592 0.04114\n0.85355 0.04711\n0.82967 0.05323\n0.80438 0.05962\n0.77779 0.06605\n0.75 0.07273\n0.72114 0.07927\n0.69134 0.0859\n0.66072 0.09204\n0.62941 0.09804\n0.59755 0.10331\n0.56526 0.10823\n0.5327 0.11221\n0.5 0.11578\n0.4673 0.11833\n0.43474 0.12042\n0.40245 0.12137\n0.37059 0.12191\n0.33928 0.12128\n0.30866 0.12024\n0.27886 0.11792\n0.25 0.11522\n0.22221 0.11122\n0.19562 0.10704\n0.17033 0.10165\n0.14645 0.09622\n0.12408 0.08961\n0.10332 0.08313\n0.08427 0.07555\n0.06699 0.06836\n0.05156 0.06005\n0.03806 0.05248\n0.02653 0.0448\n0.01704 0.03625\n0.00961 0.0274\n0.00428 0.0175\n0.00107 0.009\n0 0\n0.00107 -0.00232\n0.00428 -0.00566\n0.00961 -0.00995\n0.01704 -0.01254\n0.02653 -0.01537\n0.03806 -0.01698\n0.05156 -0.01887\n0.06699 -0.01992\n0.08427 -0.02122\n0.10332 -0.0218\n0.12408 -0.02256\n0.14645 -0.02263\n0.17033 -0.02277\n0.19562 -0.0222\n0.22221 -0.02161\n0.25 -0.02034\n0.27886 -0.01895\n0.30866 -0.01688\n0.33928 -0.0146\n0.37059 -0.01167\n0.40245 -0.00848\n0.43474 -0.00486\n0.4673 -0.00103\n0.5 0.00307\n0.5327 0.00716\n0.56526 0.01112\n0.59755 0.01475\n0.62941 0.01813\n0.66072 0.02098\n0.69134 0.02345\n0.72114 0.0253\n0.75 0.02668\n0.77779 0.02745\n0.80438 0.02768\n0.82967 0.02729\n0.85355 0.02631\n0.87592 0.02479\n0.89668 0.02284\n0.91573 0.02052\n0.93301 0.01794\n0.94844 0.01514\n0.96194 0.01219\n0.97347 0.00921\n0.98296 0.0063\n0.99039 0.00373\n0.99572 0.00169\n0.99893 0.0004\n1 0"},{"k":"sd7037","name":"SD7037","sub":"planeurs radiocommandés","dat":"1 0\n0.99672 0.00042\n0.98707 0.0018\n0.97146 0.00436\n0.95041 0.00811\n0.9245 0.01295\n0.89425 0.01865\n0.86015 0.0249\n0.82261 0.03141\n0.78201 0.03788\n0.73865 0.04413\n0.69294 0.05011\n0.64539 0.05572\n0.59655 0.06085\n0.54693 0.06538\n0.49706 0.06917\n0.44745 0.07211\n0.39862 0.0741\n0.35101 0.07504\n0.30508 0.07488\n0.26125 0.07358\n0.21989 0.07113\n0.18137 0.06754\n0.14601 0.06286\n0.1141 0.05715\n0.08586 0.05049\n0.06146 0.043\n0.04102 0.03486\n0.02462 0.02632\n0.01232 0.0177\n0.00418 0.00936\n0.00021 0.00185\n0.00127 -0.00393\n0.00806 -0.00839\n0.02038 -0.01227\n0.038 -0.01541\n0.06074 -0.01777\n0.08844 -0.01934\n0.12084 -0.02017\n0.15765 -0.02032\n0.1985 -0.01987\n0.24296 -0.01891\n0.29055 -0.01754\n0.34071 -0.01586\n0.39288 -0.01396\n0.44643 -0.0119\n0.50074 -0.00976\n0.55519 -0.0076\n0.60914 -0.00549\n0.66197 -0.00349\n0.71305 -0.00168\n0.76178 -0.00014\n0.80752 0.00104\n0.84964 0.00182\n0.88756 0.0022\n0.92071 0.00218\n0.94859 0.00185\n0.97077 0.00132\n0.9869 0.00071\n0.99671 0.00021\n1 0"},{"k":"mh32","name":"MH 32","sub":"planeurs radiocommandés, 8,7 %","dat":"1 0\n0.996718 0.00034782\n0.987065 0.00149967\n0.971456 0.00363339\n0.950351 0.00677805\n0.92424 0.0108692\n0.893624 0.0157696\n0.859006 0.021294\n0.820891 0.0272197\n0.779774 0.0332912\n0.736094 0.0392265\n0.690231 0.0448187\n0.642591 0.0499407\n0.593616 0.0545191\n0.543827 0.0585229\n0.493818 0.0618611\n0.444111 0.0643664\n0.395145 0.0659579\n0.347419 0.0666053\n0.301405 0.0662176\n0.257469 0.0647693\n0.216027 0.0623208\n0.17749 0.0588636\n0.142163 0.0544209\n0.110324 0.0490737\n0.0822196 0.0429281\n0.0580533 0.0361074\n0.0379627 0.0287842\n0.022057 0.0211774\n0.0103774 0.0135922\n0.00300681 0.00646658\n0.00184914 0.00480308\n0.00081352 0.00292741\n0.00018114 0.00121388\n4.83e-06 0.00018464\n8.218e-05 -0.00070798\n0.0004879 -0.00153007\n0.0012055 -0.00237236\n0.0027369 -0.00365371\n0.00476529 -0.00494109\n0.0119298 -0.00809184\n0.0260424 -0.0119832\n0.045205 -0.015332\n0.0692597 -0.018049\n0.0980185 -0.0200792\n0.131245 -0.0214205\n0.168642 -0.0220965\n0.209858 -0.0221598\n0.254476 -0.0216833\n0.302022 -0.0207438\n0.351977 -0.0194223\n0.403781 -0.0177953\n0.456853 -0.015939\n0.510588 -0.013927\n0.564372 -0.0118367\n0.617582 -0.00974179\n0.66959 -0.00772005\n0.719772 -0.00583616\n0.767514 -0.00415018\n0.812224 -0.0027121\n0.853325 -0.00156808\n0.890261 -0.00073182\n0.922525 -0.00019501\n0.949659 7.939e-05\n0.971259 0.00015184\n0.987012 0.00012533\n0.996697 4.969e-05\n1 0"}];
+</script>
+<script>
+/* Soufflerie 2D : interface, rendu, mesures (assemblé à partir de src/app/*.js). */
 (function () {
   'use strict';
+  // Modules de l'interface : concaténés dans l'ordre du nom par build.py, dans une seule fonction (portée commune).
+  // Dépendances globales : createLBM, buildAirfoil, alphaL0, atmosphere (lbm.js), createGPULBM, gpuSupport (gpu.js), AIRFOIL_LIB.
 
-  const RES = { fast: [336, 168], std: [420, 210], fine: [560, 280], ultra: [700, 350] };
-  let NX = 420, NY = 210, N = NX * NY;
+  const RES = { fast: [336, 192], std: [420, 240], fine: [560, 320], ultra: [700, 400] };   // veine au format 7:4
+  let NX = 420, NY = 240, N = NX * NY;
   const ULAT = 0.12;
   let PIVX = Math.round(NX * 0.27), PIVY = NY / 2;
   let PIV2X = 0, PIV2Y = 0;          // pivot (quart de corde) de l'aile arrière
   const GY = 8.5;                    // surface du sol, en coordonnées de grille
-  const RE_AUTO_CAP = 12000;         // à la résolution standard ; proportionnel à la hauteur de la grille
+  const RE_AUTO_CAP = 12000;         // à la résolution standard ; proportionnel à la finesse de la grille
   let WA = null;                     // exports WebAssembly (null : solveur JavaScript)
-  const csz = () => (P.size * NY) / 210;          // corde en mailles
+  const csz = () => (P.size * NX) / 420;          // corde en mailles (taille relative à la largeur de la veine)
   const cs0 = csz;
   const csz2 = () => csz() * P.w2s;              // corde de l'aile arrière en mailles
   const SAMPLE = 20;            // pas de calcul par point des courbes
@@ -2066,15 +2142,16 @@ void main(){
     return new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 }).format(v);
   }
 
+
   /* ---------------- paramètres ------------------------------------ */
-  const WING_DEF = { type: 'naca', m: 2, p: 40, t: 12, le: 1, sharp: true, alpha: 8, flapLen: 25, flapAng: 0, size: 70, l5: 0.3, p5: 15, r5: false };
+  const WING_DEF = { type: 'naca', m: 2, p: 40, t: 12, le: 1, sharp: true, alpha: 8, flapLen: 25, flapAng: 0, size: 60, l5: 0.3, p5: 15, r5: false };
   const SETUP_DEF = {
     gnd: false, gh: 0.5, gMove: true, w2on: false, w2x: 1.7, w2y: 0.12, w2a: 4, w2s: 1, w2same: true, w2m: 2, w2p: 40, w2t: 12, w2f: 0,
     slat: false, slatC: 18, slatAng: 26, slatGap: 2.5,
     osc: 'off', oscA: 8, oscH: 0.35, oscK: 0.15,
   };
   const DEF = Object.assign({}, WING_DEF, SETUP_DEF, {
-    U: 15, c: 1, alt: 0, dT: 0, pg: true, reAuto: true, reMan: 3000, tu: 0, gust: 0, gustAng: 0, gustPer: 6,
+    U: 15, c: 1, alt: 0, dT: 0, w3d: false, ar: 7.5, oe: 0.8, mass: 750, vcorr: true, pg: true, reAuto: true, reMan: 3000, tu: 0, gust: 0, gustAng: 0, gustPer: 6,
     field: 'vort', fmean: false, gain: 1, cbar: true, smoke: true, sMode: 'filets', tlPer: 0.5, emit: 26, span: 1.6, sOpa: 0.8, sCol: 'white',
     look: 'smoke', parts: false, pN: 2500, pTrail: 0.55, pSize: 1.3, pCol: 'speed',
     streams: false, slN: 28, slMode: 'inst', slCol: 'speed',
@@ -2084,9 +2161,10 @@ void main(){
   const P = Object.assign({}, DEF);
 
   const PRESETS = [
-    { name: 'NACA 2412', sub: 'profil classique', v: { alpha: 6 } },
+    { name: 'NACA 2412', sub: 'Cessna 152, emplanture', v: { alpha: 6 } },
     { name: 'NACA 0012', sub: 'symétrique', v: { m: 0, alpha: 6 } },
-    { name: 'NACA 23012', sub: '5 chiffres', v: { type: 'naca5', l5: 0.3, p5: 15, r5: false, t: 12, alpha: 6 } },
+    { name: 'NACA 23012', sub: '5 chiffres, Bonanza (saumon)', v: { type: 'naca5', l5: 0.3, p5: 15, r5: false, t: 12, alpha: 6 } },
+    { name: 'NACA 23013,5', sub: 'Robin DR 400/180 Régent', v: { type: 'naca5', l5: 0.3, p5: 15, r5: false, t: 13.5, alpha: 6 } },
     { name: 'Aile volante', sub: 'réflexe, moment nul', v: { type: 'naca5', l5: 0.3, p5: 15, r5: true, t: 12, alpha: 5 } },
     { name: 'Décrochage', sub: 'incidence 18°', v: { alpha: 18 } },
     { name: 'Bec et volet', sub: 'hypersustentation', v: { m: 4, alpha: 14, flapLen: 30, flapAng: 25 }, ex: { slat: true } },
@@ -2109,13 +2187,13 @@ void main(){
       name: 'Cylindre, Re 40', sub: 'stationnaire', v: { type: 'ellipse', t: 100, alpha: 0, size: 20 }, air: { reAuto: false, reMan: 40, tu: 0, gust: 0, gustAng: 0, cs2: 0 },
       ref: { cd: 1.55, lr: 2.2 },
       src: 'Tritton (1959) et Dennis et Chang (1970) pour Cd, Coutanceau et Bouard (1977) pour la recirculation',
-      note: 'Écoulement stationnaire : deux tourbillons restent attachés derrière le cylindre. Les références valent pour un cylindre isolé ; la veine, haute de dix diamètres seulement, accélère l\'air autour du cylindre (confinement) : la traînée est aussi donnée corrigée par la méthode d\'Allen et Vincenti, et la recirculation mesurée est un peu plus courte.',
+      note: 'Écoulement stationnaire : deux tourbillons restent attachés derrière le cylindre. Les références valent pour un cylindre isolé ; la veine, haute de douze diamètres seulement, accélère l\'air autour du cylindre (confinement) : la traînée est aussi donnée corrigée par la méthode d\'Allen et Vincenti, et la recirculation mesurée est un peu plus courte.',
     },
     {
       name: 'Cylindre, Re 100', sub: 'allée de Kármán', v: { type: 'ellipse', t: 100, alpha: 0, size: 20 }, air: { reAuto: false, reMan: 100, tu: 0, gust: 0, gustAng: 0, cs2: 0 },
       ref: { cd: 1.34, st: 0.164 },
       src: 'Williamson (1996) pour St, Henderson (1995) pour Cd',
-      note: 'Les tourbillons se détachent alternativement ; le nombre de Strouhal mesure leur fréquence. Les références valent pour un cylindre isolé : la veine, haute de dix diamètres, accélère l\'air (confinement), d\'où des valeurs corrigées par la méthode d\'Allen et Vincenti. La correction de St reste approximative.',
+      note: 'Les tourbillons se détachent alternativement ; le nombre de Strouhal mesure leur fréquence. Les références valent pour un cylindre isolé : la veine, haute de douze diamètres, accélère l\'air (confinement), d\'où des valeurs corrigées par la méthode d\'Allen et Vincenti. La correction de St reste approximative.',
     },
     {
       name: 'Profil mince, 4°', sub: 'théorie de Glauert', v: { type: 'naca', m: 0, t: 6, alpha: 4, le: 1, flapAng: 0 }, air: { reAuto: true },
@@ -2123,7 +2201,14 @@ void main(){
       src: 'théorie du profil mince, Cl = 2π (α − α0)',
       note: 'La théorie néglige la viscosité. À ces Reynolds modérés, on attend en général entre 80 et 100 % de la valeur théorique.',
     },
-  ];
+  ].concat([[1000, 0.119, 0.119], [5000, 0.054, 0.052], [10000, 0.040, 0.037]].map(([re, xf, lb]) => ({
+    name: 'NACA 0012, Re ' + big(re), sub: 'traînée à 0°', v: { type: 'naca', m: 0, t: 12, alpha: 0, le: 1, sharp: true, flapAng: 0, size: 60 },
+    air: { reAuto: false, reMan: re, tu: 0, gust: 0, gustAng: 0, cs2: DEF.cs2 },
+    ref: { cd: xf, cdAlt: lb },
+    src: 'Di Ilio et al., arXiv:2006.10487, tableau 1 : XFOIL (Drela) ' + fr(xf, 3) + ', calcul de Boltzmann sur réseau très fin ' + fr(lb, 3),
+    note: 'Traînée de frottement d\'un profil symétrique sans incidence, écoulement laminaire. La veine resserre un peu l\'écoulement : la traînée est aussi donnée corrigée du confinement. Avec 60 mailles par corde contre plusieurs centaines dans la référence, l\'étude de convergence (onglet Calcul) montre l\'erreur due au maillage.',
+  })));
+
 
   /* ---------------- description des réglages ---------------------- */
   const isNaca = () => P.type === 'naca' || P.type === 'naca5';
@@ -2136,12 +2221,12 @@ void main(){
       { k: 'l5', label: 'Portance de conception', min: 0.05, max: 0.6, step: 0.05, dec: 2, geom: 1, show: 'naca5', fmt: (v) => 'Cl ' + fr(v, 2) },
       { k: 'p5', label: 'Position de la cambrure maximale', min: 5, max: 25, step: 5, unit: ' % corde', geom: 1, show: 'naca5' },
       { k: 'r5', t: 'toggle', label: 'Ligne moyenne réflexe (aile volante)', geom: 1, show: 'naca5' },
-      { k: 't', label: 'Épaisseur', min: 2, max: 40, step: 1, unit: ' %', geom: 1, show: ['naca', 'naca5', 'ellipse'] },
+      { k: 't', label: 'Épaisseur', min: 2, max: 40, step: 0.5, unit: ' %', dec: 1, geom: 1, show: ['naca', 'naca5', 'ellipse'] },
       { k: 'le', label: "Rayon du bord d'attaque", min: 0.3, max: 1.8, step: 0.05, unit: ' ×', dec: 2, geom: 1, show: ['naca', 'naca5'] },
       { k: 'sharp', t: 'toggle', label: 'Bord de fuite pointu', geom: 1, show: ['naca', 'naca5'] },
       { k: 'flapLen', label: 'Longueur du volet', min: 0, max: 40, step: 1, unit: ' % corde', geom: 1, show: ['naca', 'naca5'] },
       { k: 'flapAng', label: 'Braquage du volet', min: -30, max: 40, step: 1, unit: '°', geom: 1, show: ['naca', 'naca5'] },
-      { k: 'size', label: 'Taille dans la veine', min: 20, max: 100, step: 5, geom: 1, fmt: (v) => fr((v / 210) * 100, 0) + ' % de la hauteur' },
+      { k: 'size', label: 'Taille dans la veine', min: 20, max: 100, step: 5, geom: 1, fmt: (v) => fr(((v * NX) / 420 / NY) * 100, 0) + ' % de la hauteur' },
     ],
     air: [
       { k: 'U', label: 'Vitesse du vent', min: 0.5, max: 150, log: 1, air: 1, fmt: (v) => fr(v, v < 10 ? 1 : 0) + ' m/s (' + fr(v * 3.6, 0) + ' km/h)' },
@@ -2155,6 +2240,13 @@ void main(){
       { k: 'gust', label: 'Rafales de vitesse', min: 0, max: 30, step: 1, unit: ' %' },
       { k: 'gustAng', label: 'Rafales verticales', min: 0, max: 15, step: 0.5, unit: '°', dec: 1 },
       { k: 'gustPer', label: 'Période des rafales', min: 1, max: 20, step: 0.5, unit: ' cordes', dec: 1 },
+      { t: 'sect', label: 'Aile complète et avion' },
+      { k: 'w3d', t: 'toggle', label: "Calculer l'aile complète (allongement fini)" },
+      { k: 'ar', label: 'Allongement (envergure² / surface)', min: 3, max: 30, step: 0.5, dec: 1, show2: () => P.w3d, fmt: (v) => fr(v, 1) + ' (envergure ' + fr(v * P.c, v * P.c < 10 ? 1 : 0) + ' m)' },
+      { k: 'oe', label: "Coefficient d'Oswald e", min: 0.5, max: 1, step: 0.01, dec: 2, show2: () => P.w3d },
+      { k: 'mass', label: "Masse de l'avion", min: 0.2, max: 6000, log: 1, show2: () => P.w3d, fmt: (v) => (v < 10 ? fr(v, 1) : fr(v, 0)) + ' kg' },
+      { t: 'sect', label: 'Corrections' },
+      { k: 'vcorr', t: 'toggle', label: 'Corriger les effets de paroi de la veine (profil seul)' },
     ],
     view: [
       { t: 'sect', label: 'Champ de fond' },
@@ -2219,7 +2311,7 @@ void main(){
     ],
     sim: [
       { k: 'engine', t: 'seg', label: 'Moteur de calcul', opts: [['gpu', 'Carte graphique'], ['cpu', 'Processeur']], show2: () => gpuInfo.ok },
-      { k: 'gk', t: 'seg', label: 'Finesse de la grille de calcul (carte graphique)', opts: [['auto', 'Auto'], ['1', '×1'], ['2', '×2'], ['3', '×3']], show2: () => gpuInfo.ok && P.engine === 'gpu' },
+      { k: 'gk', t: 'seg', label: 'Finesse de la grille de calcul (carte graphique)', opts: [['auto', 'Auto'], ['1', '×1'], ['2', '×2'], ['3', '×3'], ['4', '×4']], show2: () => gpuInfo.ok && P.engine === 'gpu' },
       { k: 'res', t: 'seg', label: 'Résolution de la grille', opts: [['fast', 'Rapide'], ['std', 'Standard'], ['fine', 'Fine'], ['ultra', 'Très fine']] },
       { k: 'maxSteps', label: 'Plafond de pas par image', min: 1, max: 40, step: 1, unit: ' pas' },
       { k: 'cs2', label: 'Viscosité turbulente (Smagorinsky)', min: 0, max: 0.06, step: 0.005, dec: 3 },
@@ -2227,6 +2319,7 @@ void main(){
   };
   const specByKey = {};
   Object.keys(SPEC).forEach((g) => SPEC[g].forEach((s) => { if (s.k) specByKey[s.k] = s; }));
+
 
   /* ---------------- état du calcul -------------------------------- */
   let lbm = null;
@@ -2294,7 +2387,7 @@ void main(){
   function physics() {
     const atm = atmosphere(P.alt, P.dT);
     const ReReal = (atm.rho * P.U * P.c) / atm.mu;
-    const reCap = (RE_AUTO_CAP * NY * (lbm && lbm.gpu ? lbm.K : 1)) / 210;
+    const reCap = (RE_AUTO_CAP * NX * (lbm && lbm.gpu ? lbm.K : 1)) / 420;
     const ReSim = Math.max(20, (P.reAuto ? Math.min(ReReal, reCap) : P.reMan) * reFac);
     const capped = P.reAuto && ReReal > reCap;
     const nu = (ULAT * csz()) / ReSim;
@@ -2427,7 +2520,8 @@ void main(){
     mot.vh = mot.H * w * Math.cos(mot.ph);
   }
   let hScale = 1, PIVY0 = 0;          // amplitude verticale réduite si le sol ou le plafond l'imposent
-  // avance le mouvement ; reconstruit la paroi quand elle s'est déplacée d'environ un quart de maille
+  // avance le mouvement ; reconstruit la paroi dès qu'elle s'est déplacée d'un huitième de maille environ
+  // (des sauts plus grands donnent des pics d'effort proportionnels au saut)
   function stepMotion(force) {
     if (!motionActive() || !poly) return;
     motionAt(lbm.steps);
@@ -2437,7 +2531,7 @@ void main(){
     }
     const reach = 0.85 * csz() * (1 + (P.slat ? 0.2 : 0));
     const moved = mot.la === null ? 1e9 : Math.abs(((mot.a - mot.la) * Math.PI) / 180) * reach + Math.abs(mot.h - mot.lh);
-    if (force || moved > 0.25) buildMovingWing();
+    if (force || moved > 0.12) buildMovingWing();
     lbm.motion = { om: mot.dadt, px: PIVX, py: PIVY, vy: mot.vh };
   }
   let comps1 = [], poly1b = null, polySlat = null;
@@ -2526,6 +2620,7 @@ void main(){
     accN = accFx = accFy = accMz = accFx2 = accFy2 = accMz2 = 0;
     geomDirty = false;
   }
+
 
   /* ---------------- stations de pression sur le profil ------------ */
   const NST = 64;
@@ -2705,6 +2800,7 @@ void main(){
   }
   function clearSmoke() { if (lbm.gpu) { lbm.clearSmoke(); return; } sm.fill(0); hu.fill(0); if (sm2) sm2.fill(0); if (hu2) hu2.fill(0); }
 
+
   /* ---------------- historique, efforts, Strouhal ------------------ */
   const hCl = new Float32Array(HN), hCd = new Float32Array(HN), hCl2 = new Float32Array(HN), hCd2 = new Float32Array(HN), hStep = new Float64Array(HN);
   let hHead = 0, hCount = 0;
@@ -2746,6 +2842,7 @@ void main(){
     const before = sampleCount;
     sampleCount += reps;
     if (sweep.active && sweep.phase === 'measure') { sweep.sCl += cl * pg * reps; sweep.sCd += cd * reps; sweep.sCm += cm * pg * reps; sweep.n += reps; }
+    if (conv.active && conv.phase === 'measure') { conv.sCl += cl * pg * reps; conv.sCd += cd * reps; conv.n += reps; for (let r = 0; r < reps; r++) { conv.xs.push(cl * pg); conv.ys.push(cd); } }
     if (Math.floor(sampleCount / 25) !== Math.floor(before / 25)) detectStrouhal();
   }
   function detectStrouhal() {
@@ -2841,6 +2938,7 @@ void main(){
     return w;
   }
 
+
   /* ---------------- balayage de polaire ---------------------------- */
   function wingSig() {
     return [P.type, P.m, P.p, P.t, P.le, P.sharp, P.flapLen, P.flapAng, P.size, P.res, P.reAuto ? 'a' : P.reMan, P.type === 'custom' ? P.customName : '', Ph ? Math.round(Ph.ReSim) : 0, P.cs2, P.pg, Ph ? Math.round(Ph.Ma * 40) : 0,
@@ -2861,6 +2959,7 @@ void main(){
   function startSweep(mode, refOnly) {
     mode = mode || 'alpha';
     if (oscOn()) { showNotice("L'aile est en mouvement : choisissez « Fixe » dans Montage avant de lancer un balayage.", 6000); return; }
+    if (conv.active) { showNotice('Une étude de convergence est en cours.', 4000); return; }
     const prec = $('#swPrec').value;
     const vals = [], dirs = [];
     if (refOnly) { vals.push(Infinity); dirs.push(1); }
@@ -2913,6 +3012,199 @@ void main(){
     }
     setSweepUI();
   }
+  /* ---------------- leçons : principes du vol (programme du PPL) ---- */
+  // Chaque leçon règle la soufflerie puis dit quoi regarder. Les réglages d'affichage sont choisis pour la leçon.
+  const LESSONS = [
+    {
+      t: "D'où vient la portance", pr: { v: { alpha: 5 } }, view: { field: 'press', arrows: true, smoke: true, sMode: 'temps', forces: true },
+      h: "<p>L'air qui contourne l'aile accélère sur l'extrados : sa pression baisse (zone bleue). Sous l'aile, il ralentit un peu et la pression monte. La <strong>portance</strong> est la somme de ces écarts de pression sur toute la surface.</p><ul><li>Les flèches sur le profil montrent l'aspiration de l'extrados : elle fait l'essentiel de la portance, surtout sur le premier tiers de la corde.</li><li>Dans le cadre « Pression sur le profil », la courbe de l'extrados est bien au-dessus de celle de l'intrados.</li><li>Les lignes de temps montrent que l'air de l'extrados arrive au bord de fuite <strong>avant</strong> celui de l'intrados : l'idée d'un « temps de parcours égal » est fausse.</li></ul>",
+    },
+    {
+      t: 'Incidence et coefficient de portance', pr: { v: { alpha: 4 } }, view: { field: 'vort' },
+      act: { label: 'Tracer la polaire de −4° à 14°', fn: () => { $('#swVar').value = 'alpha'; $('#swA0').value = -4; $('#swA1').value = 14; $('#swSt').value = '2'; $('#swRet').checked = false; startSweep('alpha'); } },
+      h: "<p>Le coefficient de portance Cl dépend de l'<strong>incidence</strong>, l'angle entre la corde et le vent relatif. Tant que l'écoulement reste attaché, Cl augmente presque en ligne droite : environ 0,1 par degré.</p><ul><li>Lancez le balayage et regardez la polaire se tracer point par point.</li><li>La droite en pointillé fin est la théorie du profil mince (2π par radian). Au Reynolds simulé, la pente mesurée est un peu plus faible.</li><li>À Cl nul, l'incidence est négative : un profil cambré porte encore à 0°.</li></ul>",
+    },
+    {
+      t: 'Le décrochage', pr: { v: { alpha: 17 } }, view: { field: 'vort', smoke: true, sMode: 'filets', sep: true },
+      h: "<p>Au-delà d'une incidence critique, l'air ne suit plus l'extrados : il <strong>décolle</strong> et forme de grands tourbillons. La portance chute et la traînée explose : c'est le décrochage.</p><ul><li>Le décollement est marqué sur le profil ; la fumée part en tourbillons derrière l'aile.</li><li>Dans « Efforts en direct », Cl oscille fortement : l'aile vibre, c'est le buffeting ressenti avant le décrochage.</li><li>Le décrochage dépend de l'incidence, pas de la vitesse : on peut décrocher à n'importe quelle vitesse en tirant trop fort sur le manche.</li><li>Pour en sortir : réduire l'incidence, en rendant la main.</li></ul>",
+    },
+    {
+      t: 'Les volets', pr: { v: { m: 2, alpha: 4, flapLen: 30, flapAng: 25 } }, view: { field: 'vort', forces: true },
+      h: "<p>Braquer les volets augmente la courbure du profil : à la même incidence, la portance monte. On peut alors voler plus lentement, à l'approche et à l'atterrissage.</p><ul><li>Comparez Cl avec le volet rentré (onglet Profil, Braquage du volet à 0°).</li><li>La traînée augmente aussi : les volets sortis demandent plus de puissance et raidissent la pente de descente.</li><li>Avec les volets, le décrochage arrive à une incidence plus faible : l'assiette de décrochage est plus basse.</li></ul>",
+    },
+    {
+      t: "Le bec de bord d'attaque", pr: { v: { m: 4, alpha: 14, flapLen: 30, flapAng: 25 }, ex: { slat: true } }, view: { field: 'speed', smoke: true },
+      h: "<p>Le bec est une petite aile placée devant le bord d'attaque. La fente entre les deux souffle de l'air rapide sur l'extrados, qui reste attaché plus longtemps : le décrochage est <strong>retardé</strong>.</p><ul><li>Observez le jet d'air rapide qui sort de la fente.</li><li>Retirez le bec (onglet Montage) : à la même incidence, l'aile seule décroche.</li></ul>",
+    },
+    {
+      t: "L'effet de sol", pr: { v: { m: 4, p: 40, t: 12, alpha: 4 }, ex: { gnd: true, gh: 0.3 } }, view: { field: 'press' },
+      act: { label: 'Mesurer la référence hors sol', fn: () => startSweep('h', true) },
+      h: "<p>Près du sol, l'air coincé sous l'aile forme un coussin de pression : la portance augmente et, sur un avion réel, la traînée induite diminue. C'est ce qui fait <strong>flotter</strong> l'avion pendant l'arrondi, surtout avec une aile basse.</p><ul><li>Mesurez la référence hors sol : l'écart de portance s'affiche ensuite sous les mesures.</li><li>Changez la garde au sol (onglet Montage) : l'effet devient sensible en dessous d'une demi-envergure sur un avion, ici d'environ une corde.</li></ul>",
+    },
+    {
+      t: 'Traînée induite et allongement', pr: { v: { alpha: 6 }, air: { w3d: true, ar: 7, oe: 0.8 } }, view: { field: 'vort' },
+      h: "<p>Une aile réelle a des extrémités : l'air passe de l'intrados vers l'extrados et forme les tourbillons marginaux. Ils inclinent le vent vers le bas et créent la <strong>traînée induite</strong>, d'autant plus forte que la portance est grande et l'aile courte.</p><ul><li>La simulation est en deux dimensions : la traînée induite est calculée par la théorie de la ligne portante de Prandtl, à partir du profil simulé.</li><li>Passez l'allongement de 7 (avion école) à 25 (planeur) dans l'onglet Air : la traînée induite fond et la finesse grimpe.</li><li>La traînée induite domine aux basses vitesses, quand il faut beaucoup de portance : en montée, en virage serré, à l'approche.</li></ul>",
+    },
+    {
+      t: 'Vitesses caractéristiques', pr: { v: { alpha: 4 }, air: { w3d: true, ar: 7, oe: 0.8, mass: 750, c: 1.5, U: 45, alt: 0 } }, view: { field: 'vort' },
+      act: { label: 'Tracer la polaire de −4° à 18°', fn: () => { $('#swVar').value = 'alpha'; $('#swA0').value = -4; $('#swA1').value = 18; $('#swSt').value = '2'; $('#swRet').checked = false; startSweep('alpha'); } },
+      h: "<p>Avec la polaire complète, la soufflerie déduit pour un avion école (750 kg, aile de 15,75 m²) la <strong>vitesse de décrochage</strong> et la vitesse de <strong>finesse maximale</strong>, celle du meilleur plané en cas de panne moteur.</p><ul><li>Lancez le balayage, puis lisez la ligne « Vitesses » sous les mesures.</li><li>Augmentez la masse : toutes les vitesses montent, comme la racine carrée du poids.</li><li>Montez à 3 000 m (onglet Air) : la vitesse vraie de décrochage augmente, mais la vitesse indiquée ne change pas, car l'anémomètre mesure la pression dynamique.</li><li>Les valeurs sont calculées au Reynolds simulé, bien plus bas que celui d'un avion : elles sont pessimistes.</li></ul>",
+    },
+    {
+      t: 'Centre de poussée et équilibre', pr: { v: { alpha: 2 } }, view: { field: 'press', cpRes: true, arrows: true },
+      h: "<p>La résultante des pressions s'applique au <strong>centre de poussée</strong>. Sur un profil cambré, il avance quand l'incidence augmente : l'aile seule est instable en tangage. Le moment au quart de corde, lui, reste presque constant et piqueur.</p><ul><li>Faites varier l'incidence à la molette dans la veine : le centre de poussée se déplace le long de la corde.</li><li>C'est pour équilibrer ce moment que l'avion a un empennage horizontal, qui porte en général vers le bas.</li><li>Essayez l'exemple « Aile volante » : sa ligne moyenne relevée à l'arrière annule le moment, ce qui permet de voler sans empennage.</li></ul>",
+    },
+    {
+      t: 'Rafales et turbulence', pr: { v: { alpha: 5 }, air: { gust: 0, gustAng: 6, gustPer: 4 } }, view: { field: 'vort' },
+      h: "<p>Une rafale verticale change brusquement l'incidence, donc la portance : l'avion subit un <strong>facteur de charge</strong>. Plus la vitesse est grande, plus la variation de portance est forte.</p><ul><li>Dans « Efforts en direct », Cl oscille au rythme des rafales.</li><li>Une rafale montante peut faire dépasser l'incidence de décrochage : en air turbulent, on vole à une vitesse adaptée, ni trop lente (décrochage) ni trop rapide (efforts sur la structure).</li></ul>",
+    },
+  ];
+  let lessonI = -1;
+  function lessonOpen(open) {
+    const el = $('#lesson');
+    el.hidden = !open; $('#btnLesson').setAttribute('aria-expanded', String(open));
+    if (open && lessonI < 0) lessonGo(0);
+  }
+  function lessonGo(i) {
+    lessonI = clamp(i, 0, LESSONS.length - 1);
+    const L = LESSONS[lessonI];
+    if (sweep.active) stopSweep(false);
+    if (conv.active) stopConv();
+    const air0 = { w3d: false, gust: 0, gustAng: 0, tu: 0, U: DEF.U, c: DEF.c, alt: 0, dT: 0, mass: DEF.mass, ar: DEF.ar, oe: DEF.oe };
+    applyPreset(Object.assign({ name: '' }, L.pr, { air: Object.assign(air0, L.pr.air || {}) }));
+    const vw = Object.assign({ field: 'vort', fmean: false, arrows: true, forces: true, cpRes: true, sep: true, smoke: true, sMode: 'filets' }, L.view);
+    Object.keys(vw).forEach((k) => { P[k] = vw[k]; });
+    P.look = deriveLook(); slPaths = null;
+    resetFlow(); resetParticles();
+    syncUI(); updateEmitters();
+    $('#lsTitle').textContent = (lessonI + 1) + '. ' + L.t;
+    $('#lsBody').innerHTML = L.h;
+    $('#lsPick').value = String(lessonI);
+    $('#lsPrev').disabled = lessonI === 0; $('#lsNext').disabled = lessonI === LESSONS.length - 1;
+    const a = $('#lsAct'); a.hidden = !L.act; if (L.act) a.textContent = L.act.label;
+    running = true; syncTransport();
+  }
+
+
+  /* ---------------- étude de convergence en maillage ------------- */
+  // Même réglage, même Reynolds, trois grilles ; extrapolation de Richardson et indice GCI (Celik et al., 2008)
+  const conv = { active: false, levels: [], i: 0, phase: 'wait', t0: 0, sCl: 0, sCd: 0, n: 0, xs: [], ys: [], out: [], orig: null, sig: '', msg: '' };
+  const CONV_SETTLE = 10, CONV_MEAS = 7, CONV_MAX = 30;   // en cordes parcourues par le vent
+  // erreur type de la moyenne d'un signal corrélé (méthode des moyennes par lots)
+  function batchSE(a) {
+    const nb = 10, m = Math.floor(a.length / nb);
+    if (m < 2) return Infinity;
+    const bm = []; for (let b = 0; b < nb; b++) { let s = 0; for (let k = 0; k < m; k++) s += a[b * m + k]; bm.push(s / m); }
+    const mu = bm.reduce((x, y) => x + y, 0) / nb;
+    return Math.sqrt(bm.reduce((x, y) => x + (y - mu) * (y - mu), 0) / (nb * (nb - 1)));
+  }
+  function convSig() {
+    const o = {}; Object.keys(P).forEach((k) => { if (!/^(res|reAuto|reMan|gk|engine|alpha0)$/.test(k) && !(specByKey[k] && SPEC.view.includes(specByKey[k]))) o[k] = P[k]; });
+    return JSON.stringify(o);
+  }
+  function startConv() {
+    if (conv.active) return;
+    if (oscOn()) { showNotice("L'aile est en mouvement : choisissez « Fixe » dans Montage avant l'étude de convergence.", 6000); return; }
+    if (sweep.active) { showNotice('Un balayage de polaire est en cours.', 4000); return; }
+    if (!Ph || airDirty) physics();
+    conv.orig = { res: P.res, reAuto: P.reAuto, reMan: P.reMan, gk: P.gk, polar: polar.slice(), polarSig, polarMode };
+    const re = Ph.ReSim / reFac;
+    conv.re = Ph.ReSim;
+    if (lbm.gpu) P.gk = String(Math.max(1, Math.min(lbm.K, maxGpuK('fine'))));
+    P.reAuto = false; P.reMan = re;
+    conv.levels = ['fast', 'std', 'fine']; conv.i = 0; conv.out = []; conv.active = true; conv.msg = '';
+    conv.sig = convSig();
+    running = true; syncTransport();
+    convLevel();
+  }
+  function convLevel() {
+    setResolution(conv.levels[conv.i], false);
+    conv.phase = 'wait'; conv.t0 = lbm.steps;
+    setConvUI();
+  }
+  function stopConv(msg) {
+    if (!conv.active) return;
+    conv.active = false;
+    const o = conv.orig;
+    P.reAuto = o.reAuto; P.reMan = o.reMan; P.gk = o.gk;
+    if (P.gk === 'auto') resetAutoTune();
+    airDirty = true;
+    setResolution(o.res, false);
+    polar = o.polar; polarSig = o.polarSig; polarMode = o.polarMode;
+    syncUI();
+    conv.msg = msg || '';
+    setConvUI();
+  }
+  function updateConv() {
+    if (!conv.active) return;
+    if (convSig() !== conv.sig) { stopConv("Étude interrompue : un réglage de l'aile ou de l'air a changé."); return; }
+    const chord = csz() / ULAT;                   // pas de calcul pour une corde parcourue
+    if (conv.phase === 'wait') {
+      if (!gpuPend) { conv.phase = 'settle'; conv.t0 = lbm.steps; }
+    } else if (conv.phase === 'settle') {
+      if (lbm.steps - conv.t0 >= CONV_SETTLE * chord) { conv.phase = 'measure'; conv.t0 = lbm.steps; conv.sCl = conv.sCd = conv.n = 0; conv.xs = []; conv.ys = []; }
+    } else if (lbm.steps - conv.t0 >= CONV_MEAS * chord && conv.n > 5) {
+      // écoulement instationnaire : on prolonge la mesure jusqu'à ce que la moyenne soit assez précise
+      const cl = conv.sCl / conv.n, cd = conv.sCd / conv.n, eL = batchSE(conv.xs), eD = batchSE(conv.ys);
+      const ok = eL <= 0.004 + 0.01 * Math.abs(cl) && eD <= 0.0004 + 0.01 * Math.abs(cd);
+      if (!ok && lbm.steps - conv.t0 < CONV_MAX * chord) { if (roFrame % 10 === 0) setConvUI(); return; }
+      const K = lbm.gpu ? lbm.K : 1;
+      conv.out.push({ res: P.res, nx: NX, ny: NY, K, n: NX * K, cpc: csz() * K, cl, cd, eL, eD, ch: (lbm.steps - conv.t0) / chord });
+      conv.i++;
+      if (conv.i >= conv.levels.length) { stopConv(); return; }
+      convLevel(); return;
+    }
+    if (roFrame % 10 === 0) setConvUI();
+  }
+  // extrapolation de Richardson à rapport de raffinement variable (procédure de Celik et al., J. Fluids Eng. 2008)
+  function richardson(f1, f2, f3, r21, r32) {
+    const e21 = f2 - f1, e32 = f3 - f2;
+    if (Math.abs(e21) < 1e-6 * Math.max(1e-3, Math.abs(f1))) return { ext: f1, p: NaN, gci: 0, kind: 'stable' };
+    const s = Math.sign(e32 / e21) || 1;
+    let p = 2;
+    for (let it = 0; it < 60; it++) {
+      const q = Math.log((Math.pow(r21, p) - s) / (Math.pow(r32, p) - s));
+      const pn = Math.abs(Math.log(Math.abs(e32 / e21)) + q) / Math.log(r21);
+      if (!isFinite(pn)) break;
+      if (Math.abs(pn - p) < 1e-6) { p = pn; break; }
+      p = pn;
+    }
+    const ok = s > 0 && p >= 0.5 && p <= 4;
+    const kind = s < 0 ? 'oscillante' : ok ? 'monotone' : 'monotone, ordre atypique';
+    const pu = ok ? p : 2;         // ordre théorique du schéma (parois de Bouzidi) si l'ordre observé n'est pas fiable
+    const rp = Math.pow(r21, pu);
+    return { ext: (rp * f1 - f2) / (rp - 1), p: ok ? p : NaN, gci: (1.25 * Math.abs((f1 - f2) / (Math.abs(f1) > 1e-4 ? f1 : 1e-4))) / (rp - 1), kind };
+  }
+  function setConvUI() {
+    const go = document.getElementById('cvGo'), pr = document.getElementById('cvProg'), bar = document.getElementById('cvBar'), out = document.getElementById('cvOut');
+    if (!go) return;
+    go.textContent = conv.active ? "Arrêter l'étude" : "Lancer l'étude";
+    pr.hidden = !conv.active;
+    let html = '';
+    if (conv.active) {
+      const chord = csz() / ULAT, d = lbm.steps - conv.t0;
+      const f = conv.phase === 'wait' ? 0 : conv.phase === 'settle' ? (0.6 * d) / (CONV_SETTLE * chord) : 0.6 + 0.4 * Math.min(1, d / (CONV_MEAS * chord));
+      bar.style.width = clamp(((conv.i + clamp(f, 0, 1)) / conv.levels.length) * 100, 0, 100) + '%';
+      html += '<p>Grille ' + (conv.i + 1) + ' sur ' + conv.levels.length + ' (' + NX + ' × ' + NY + (lbm.gpu && lbm.K > 1 ? ', ×' + lbm.K : '') + ') : ' + (conv.phase === 'wait' ? 'préparation' : conv.phase === 'settle' ? 'mise en régime' : 'mesure') + '…</p>';
+    }
+    if (conv.out.length) {
+      html += '<table><thead><tr><th>Grille</th><th>Mailles par corde</th><th>Cl</th><th>Cd</th></tr></thead><tbody>';
+      const pm = (v, e, d) => fr(v, d) + (isFinite(e) && e > 0.5 * Math.pow(10, -d) ? ' <small>± ' + fr(2 * e, d) + '</small>' : '');
+      conv.out.forEach((r) => { html += '<tr><td>' + r.nx + ' × ' + r.ny + (r.K > 1 ? ' ×' + r.K : '') + '</td><td>' + fr(r.cpc, 0) + '</td><td>' + pm(r.cl, r.eL, 3) + '</td><td>' + pm(r.cd, r.eD, 4) + '</td></tr>'; });
+      if (!conv.active && conv.out.length === 3) {
+        const [c, m, f] = conv.out, r21 = f.n / m.n, r32 = m.n / c.n;
+        const L = richardson(f.cl, m.cl, c.cl, r21, r32), D = richardson(f.cd, m.cd, c.cd, r21, r32);
+        html += '<tr class="ext"><td>Extrapolé</td><td>∞</td><td>' + fr(L.ext, 3) + '</td><td>' + fr(D.ext, 4) + '</td></tr></tbody></table>';
+        const desc = (R, nm) => nm + ' : convergence ' + R.kind + (isFinite(R.p) ? ', ordre observé ' + fr(R.p, 1) : '') + ', incertitude de maillage sur la grille fine ±' + fr(R.gci * 100, R.gci < 0.1 ? 1 : 0) + ' %';
+        html += '<p>' + desc(L, 'Cl') + '. ' + desc(D, 'Cd') + '.</p>';
+        if (L.kind === 'oscillante' || D.kind === 'oscillante') html += '<p>Une convergence oscillante signale en général un écoulement instationnaire ou décollé : la moyenne dépend alors aussi de la durée de mesure, et l\'extrapolation n\'est qu\'indicative.</p>';
+        else if (!isFinite(L.p) || !isFinite(D.p)) html += '<p>Ordre atypique : trois grilles proches ne suffisent pas à le mesurer ; l\'extrapolation utilise l\'ordre théorique 2 du schéma.</p>';
+        html += '<p>Reynolds simulé ' + big(Math.round(conv.re)) + ' sur les trois grilles.</p>';
+      } else html += '</tbody></table>';
+    }
+    if (conv.msg) html += '<p>' + conv.msg + '</p>';
+    if (out.innerHTML !== html) out.innerHTML = html;
+  }
   function updateRefNote() {
     const el = document.getElementById('refNote');
     if (!el) return;
@@ -2920,6 +3212,7 @@ void main(){
     else if (refFree && refFree.sig === sigRef()) el.textContent = 'Référence hors sol : Cl ' + fr(refFree.cl, 2) + ' · Cd ' + fr(refFree.cd, 3) + '. Le cadre de mesure affiche l\'écart quand le sol est en place.';
     else el.textContent = 'Aucune référence pour ce réglage. La mesure coupe le sol un instant, puis le remet.';
   }
+
 
   /* ================================================================
      Interface : construction des réglages
@@ -3063,7 +3356,7 @@ void main(){
     valCase = null;
     const w = Object.assign({}, WING_DEF, pr.v);
     Object.keys(w).forEach((k) => (P[k] = w[k]));
-    const a = Object.assign({ reAuto: true }, pr.air || {});
+    const a = Object.assign({ reAuto: true, cs2: DEF.cs2 }, pr.air || {});
     Object.keys(a).forEach((k) => (P[k] = a[k]));
     Object.assign(P, SETUP_DEF, pr.ex || {});
     geomDirty = true; airDirty = true;
@@ -3094,6 +3387,7 @@ void main(){
     return '';
   }
 
+
   /* ---------------- moteurs, résolution, transfert d'état ----------- */
   const glHost = () => $('#glv');
   function newGLCanvas() {
@@ -3108,7 +3402,7 @@ void main(){
     if (old) old.replaceWith(cv);
   }
   // finesse effective de la grille GPU : plafonnée à 1,7 M mailles fines ; « auto » choisit selon la vitesse mesurée
-  function maxGpuK(key) { const r = RES[key || P.res] || RES.std; return Math.max(1, Math.min(3, Math.floor(Math.sqrt(1.7e6 / (r[0] * r[1]))))); }
+  function maxGpuK(key) { const r = RES[key || P.res] || RES.std; return Math.max(1, Math.min(4, Math.floor(Math.sqrt(1.7e6 / (r[0] * r[1]))))); }
   let autoK = 2;
   function gpuK() {
     const mk = maxGpuK();
@@ -3314,6 +3608,7 @@ void main(){
   }
 
 
+
   /* ---------------- import d'un profil (.dat) ---------------------- */
   const NUM_RE = /^[-+]?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?$/;
   function parseAirfoil(text) {
@@ -3348,6 +3643,25 @@ void main(){
     for (let b = 0; b < B; b++) if (hi[b] > lo[b]) tmax = Math.max(tmax, hi[b] - lo[b]);
     return { pts: out, t: tmax * 100 };
   }
+  // profil de la bibliothèque (coordonnées UIUC intégrées à la page)
+  function libProfile(k) {
+    const a = (typeof AIRFOIL_LIB !== 'undefined' ? AIRFOIL_LIB : []).find((x) => x.k === k);
+    if (!a) return null;
+    const r = parseAirfoil(a.dat);
+    return r ? Object.assign(r, { name: a.name, k }) : null;
+  }
+  function applyLib(k) {
+    const r = libProfile(k);
+    if (!r) return;
+    if (sweep.active) stopSweep(true);
+    resetStability(); valCase = null;
+    P.customPts = r.pts; P.customT = r.t; P.customName = r.name; P.customLib = k;
+    P.type = 'custom'; P.flapAng = 0;
+    geomDirty = true; syncUI();
+    polar = []; polarSig = '';
+    document.querySelectorAll('.chips button').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+    $('#importState').textContent = 'Profil ' + r.name + ', épaisseur ' + fr(r.t, 1) + ' %, ' + r.pts.length + ' points.';
+  }
   function loadAirfoilFile(file) {
     const st = $('#importState');
     const rd = new FileReader();
@@ -3355,7 +3669,7 @@ void main(){
       const r = parseAirfoil(String(rd.result));
       if (!r) { st.textContent = 'Fichier illisible : deux colonnes x y attendues (formats Selig ou Lednicer).'; return; }
       if (sweep.active) stopSweep(true);
-      P.customPts = r.pts; P.customT = r.t; P.customName = file.name.replace(/\.[^.]+$/, '');
+      P.customPts = r.pts; P.customT = r.t; P.customName = file.name.replace(/\.[^.]+$/, ''); P.customLib = '';
       P.type = 'custom'; P.flapAng = 0;
       geomDirty = true; syncUI();
       polar = []; polarSig = '';
@@ -3383,6 +3697,7 @@ void main(){
     else if (P.reAuto) cap.textContent = 'Reynolds réel simulé sans approximation.';
     else cap.textContent = 'Reynolds imposé à ' + big(Ph.ReSim) + ' (réel : ' + big(Ph.ReReal) + '). Les efforts en newtons restent calculés avec les vraies grandeurs.';
   }
+
 
   /* ================================================================
      Rendu
@@ -3926,6 +4241,7 @@ void main(){
   if (window.ResizeObserver) new ResizeObserver(() => { resizeView(); sizeCharts(); }).observe($('.stage'));
   window.addEventListener('resize', () => { resizeView(); sizeCharts(); });
 
+
   /* ================================================================
      Courbes
   ================================================================ */
@@ -4117,6 +4433,8 @@ void main(){
     const X = (a) => mL + ((a - a0) / (a1 - a0)) * pw;
     let clLo = -0.6, clHi = 1.6, cdHi = 0.2;
     all.forEach((p) => { clLo = Math.min(clLo, p.cl); clHi = Math.max(clHi, p.cl); cdHi = Math.max(cdHi, p.cd); });
+    const p3 = P.w3d && polar.length > 1 ? plane3D() : null;
+    if (p3) p3.pts.forEach((p) => { clLo = Math.min(clLo, p.CL); cdHi = Math.max(cdHi, p.CD); });
     clLo = Math.floor(clLo * 2) / 2; clHi = Math.ceil(clHi * 2) / 2; cdHi = Math.ceil(cdHi * 10) / 10;
     const Ycl = (v) => mT + ph - ((v - clLo) / (clHi - clLo)) * ph;
     const Ycd = (v) => mT + ph - (v / cdHi) * ph;
@@ -4171,11 +4489,18 @@ void main(){
     const up = branch(polar, 1), down = branch(polar, -1);
     line(up, 'cd', Ycd, COL.drag, false, false); line(up, 'cl', Ycl, COL.lift, false, false);
     line(down, 'cd', Ycd, COL.drag, true, true); line(down, 'cl', Ycl, COL.lift, true, true);
+    if (p3 && p3.pts.length > 1) {
+      // aile complète : traits mixtes, sans marqueurs
+      [['CD', Ycd, COL.drag], ['CL', Ycl, COL.lift]].forEach(([key, Y, col]) => {
+        cP.save(); cP.strokeStyle = col; cP.globalAlpha = 0.85; cP.lineWidth = 1.6 * dpr; cP.setLineDash([10 * dpr, 3 * dpr, 2 * dpr, 3 * dpr]);
+        cP.beginPath(); p3.pts.forEach((p, k) => (k ? cP.lineTo(X(p.a), Y(p[key])) : cP.moveTo(X(p.a), Y(p[key])))); cP.stroke(); cP.restore();
+      });
+    }
     const pts = up.concat(down);
     if (pts.length > 2) {
       let best = pts[0]; pts.forEach((p) => { if (p.cl > best.cl) best = p; });
       cP.fillStyle = COL.lift; cP.textAlign = 'center'; cP.textBaseline = 'bottom'; cP.font = '400 ' + 11 * dpr + 'px B612, sans-serif';
-      cP.fillText('Cl max ' + fr(best.cl, 2) + ' à ' + fr(best.a, 0) + '°', clamp(X(best.a), mL + 60 * dpr, mL + pw - 60 * dpr), Ycl(best.cl) - 8 * dpr);
+      cP.fillText('Cl max ' + fr(best.cl, 2) + ' atteint à ' + fr(best.a, 0) + '°', clamp(X(best.a), mL + 60 * dpr, mL + pw - 60 * dpr), Ycl(best.cl) - 8 * dpr);
     }
     if (!pts.length) {
       cP.fillStyle = COL.text; cP.textAlign = 'center'; cP.textBaseline = 'middle';
@@ -4186,6 +4511,7 @@ void main(){
     const notes = [];
     if (P.type !== 'custom' && P.type !== 'ellipse') notes.push('pointillé fin : théorie du profil mince');
     if (down.length) notes.push('points creux : retour');
+    if (p3 && p3.pts.length > 1) notes.push('trait mixte : aile complète');
     cP.fillText(notes.join(', '), mL + 4 * dpr, h - 3 * dpr);
   }
   function drawCpChart() {
@@ -4291,6 +4617,7 @@ void main(){
     }
   }
 
+
   /* ================================================================
      Affichage des mesures
   ================================================================ */
@@ -4345,6 +4672,22 @@ void main(){
       ex += line('Mouvement', kind + ', k = <b>' + fr(P.oscK, 2) + '</b>, période <b>' + (perS < 1 ? fr(perS * 1000, 0) + ' ms' : fr(perS, 2) + ' s') + '</b>' + cyc);
     }
     if (valCase) ex += valReport();
+    const vc = veinCorr(clS * pg, cdS, cmS * pg);
+    if (vc) ex += line('Corrigé de la veine', 'Cl <b>' + fr(vc.cl, 2) + '</b>, Cd <b>' + fr(vc.cd, 3) + '</b>, Cm <b>' + fr(vc.cm, 3) + '</b>, incidence équivalente <b>' + fr((motionActive() ? mot.a : P.alpha) + vc.da, 1) + '°</b> (parois de la veine : ' + fr((vc.sig + 2 * (vc.es + vc.ew)) * 100, 1) + ' % sur Cl)');
+    if (P.w3d) {
+      const cl2 = vc ? vc.cl : clS * pg, cd2 = vc ? vc.cd : cdS, w = wing3D(cl2, cd2), pl = plane3D();
+      const q = Ph.q, L = w.CL * q * pl.S, D = w.CD * q * pl.S;
+      const kN = (v) => (Math.abs(v) >= 1000 ? fr(v / 1000, Math.abs(v) >= 1e4 ? 1 : 2) + ' kN' : N_(v) + ' N');
+      ex += line('Aile complète', 'allongement ' + fr(P.ar, 1) + ', surface ' + fr(pl.S, pl.S < 10 ? 1 : 0) + ' m² : CL <b>' + fr(w.CL, 2) + '</b>, CD <b>' + fr(w.CD, 3) + '</b> dont induite <b>' + fr(w.CDi, 3) + '</b>, finesse <b>' + fr(w.f, 1) + '</b>, incidence induite ' + fr(w.ai, 1) + '° ; portance ' + kN(L) + ' pour un poids de ' + kN(pl.W) + (L > 0 ? ' (' + fr((L / pl.W) * 100, 0) + ' %)' : ''));
+      let sp;
+      if (pl.Vs) {
+        const kt = (v) => fr(v * 3.6, 0) + ' km/h (' + fr(v * 1.94384, 0) + ' kt)';
+        sp = 'décrochage <b>' + kt(pl.Vs) + '</b>, finesse max <b>' + fr(pl.best.f, 1) + '</b> à <b>' + kt(pl.Vf) + '</b>, soit ' + fr(pl.best.f, 0) + ' km de plané pour 1 000 m de hauteur';
+        sp += P.U < pl.Vs ? ' ; au vent choisi, l\'avion ne tient pas en palier' : pl.aLevel !== undefined ? ' ; en palier au vent choisi : incidence ' + fr(pl.aLevel, 1) + '°, finesse ' + fr(pl.fLevel, 1) : '';
+        sp += '. Estimations au Reynolds simulé (' + big(Ph.ReSim) + ') : traînée trop forte et CL max trop bas devant le vol réel';
+      } else sp = 'charge alaire ' + fr(pl.ws, 0) + ' kg/m², CL nécessaire en palier ' + fr(pl.CLreq, 2) + ' ; lancez un balayage de polaire pour obtenir la vitesse de décrochage et la finesse maximale';
+      ex += line('Vitesses', sp);
+    }
     if (ex !== exCache) { O.oExtra.innerHTML = ex; O.oExtra.hidden = !ex; exCache = ex; }
     O.oSps.textContent = running ? Math.round(stepsPerSec) + ' pas/s, ' + fr((stepsPerSec * Ph.dt), (stepsPerSec * Ph.dt) < 0.1 ? 3 : 2) + ' × le temps réel' : 'en pause';
     let w = '';
@@ -4355,6 +4698,7 @@ void main(){
     else if (boost > 0 || reFac < 1) w = 'Calcul stabilisé automatiquement (réglage extrême)';
     O.warn.textContent = w; O.warn.hidden = !w;
   }
+
 
   /* ================================================================
      Mesures complémentaires, références, export, préférences
@@ -4380,6 +4724,75 @@ void main(){
     const r = csz() / NY, es = ((Math.PI * Math.PI) / 12) * r * r, ew = (r * cd) / 4;
     return { r, es, ew, e: es + ew, cd: cd * (1 - 3 * es - 2 * ew) };
   }
+  // Profil seul dans la veine : corrections classiques des souffleries 2D (Allen et Vincenti 1944 ; Barlow, Rae et Pope,
+  // Low-Speed Wind Tunnel Testing, ch. 9). Les bords haut et bas imposent la vitesse du vent : on les traite comme des
+  // parois (le cas du cylindre valide cette approche). σ : courbure des lignes de courant ; blocage solide par la méthode
+  // des images (doublet d'un corps de section A, masse ajoutée ≈ épaisseur relative) ; blocage de sillage (c/h)·Cd/4.
+  function areaOf(pl) { let a = 0; for (let k = 0, n = pl.length / 2, m = n - 1; k < n; m = k++) a += pl[2 * m] * pl[2 * k + 1] - pl[2 * k] * pl[2 * m + 1]; return Math.abs(a) / 2; }
+  let areaCache = { pl: null, a: 0 };
+  function airfoilBlockage(cd) {
+    const c = csz(), h = NY;
+    if (areaCache.pl !== poly) areaCache = { pl: poly, a: areaOf(poly) };
+    const tr = clamp(tcellsOf(P, c) / c, 0.01, 0.5), es = (Math.PI * areaCache.a * (1 + tr)) / (6 * h * h), ew = ((c / h) * Math.max(cd, 0)) / 4;
+    return { es, ew, e: es + ew, cd: cd * (1 - 3 * es - 2 * ew) };
+  }
+  function veinCorrOk() { return P.vcorr && !P.gnd && !P.w2on && !oscOn() && !valCase && P.type !== 'ellipse' && !!poly; }
+  function veinCorr(cl, cd, cm) {
+    if (!veinCorrOk()) return null;
+    const c = csz(), h = NY;
+    if (areaCache.pl !== poly) areaCache = { pl: poly, a: areaOf(poly) };
+    const tr = clamp(tcellsOf(P, c) / c, 0.01, 0.5);
+    const sig = ((Math.PI * Math.PI) / 48) * (c / h) * (c / h);
+    const es = (Math.PI * areaCache.a * (1 + tr)) / (6 * h * h), ew = ((c / h) * Math.max(cd, 0)) / 4, e = es + ew;
+    const clc = cl * (1 - sig - 2 * e);
+    return {
+      sig, es, ew, cl: clc, cd: cd * (1 - 3 * es - 2 * ew), cm: cm * (1 - 2 * e) + (sig * clc) / 4,
+      da: ((sig / (2 * Math.PI)) * (cl + 4 * cm) * 180) / Math.PI,
+    };
+  }
+  // Aile complète, droite et sans flèche : théorie de la ligne portante de Prandtl. Pente de portance par la formule
+  // d'Helmbold, traînée induite Cdi = CL²/(π e A). Les coefficients du profil viennent de la simulation (Reynolds simulé).
+  function slope2D() {
+    // pente mesurée sur la partie linéaire de la polaire si elle existe, sinon théorie du profil mince
+    const pts = polar.filter((p) => (p.dir || 1) === 1 && p.a >= -4 && p.a <= 7 && polarMode === 'alpha');
+    if (pts.length >= 3) {
+      let sx = 0, sy = 0, sxx = 0, sxy = 0; const n = pts.length;
+      pts.forEach((p) => { const x = (p.a * Math.PI) / 180; sx += x; sy += p.cl; sxx += x * x; sxy += x * p.cl; });
+      const a0 = (n * sxy - sx * sy) / (n * sxx - sx * sx);
+      if (a0 > 2 && a0 < 8) return { a0, src: 'polaire' };
+    }
+    return { a0: 2 * Math.PI, src: 'théorie' };
+  }
+  function wing3D(cl, cd) {
+    const A = P.ar, e = P.oe, a0 = slope2D().a0;
+    const k = a0 / (Math.PI * A), a = a0 / (Math.sqrt(1 + k * k) + k);
+    const CL = cl * (a / a0), CDi = (CL * CL) / (Math.PI * e * A), CD = cd + CDi;
+    return { CL, CDi, CD, f: Math.abs(CD) > 1e-4 ? CL / CD : 0, ai: ((CL / (Math.PI * e * A)) * 180) / Math.PI, ratio: a / a0 };
+  }
+  // polaire de l'aile complète et vitesses utiles au pilote (masse, surface = A·c², air à l'altitude choisie)
+  function plane3D() {
+    if (!P.w3d || !Ph) return null;
+    const S = P.ar * P.c * P.c, W = P.mass * 9.80665, rho = Ph.atm.rho;
+    const up = polar.filter((p) => (p.dir || 1) === 1 && polarMode === 'alpha').sort((p, q) => p.a - q.a);
+    const pts = up.map((p) => { const vc = veinCorr(p.cl, p.cd, p.cm || 0), cl = vc ? vc.cl : p.cl, cd = vc ? vc.cd : p.cd; return Object.assign({ a: p.a + (vc ? vc.da : 0) }, wing3D(cl, cd)); });
+    const out = { S, W, rho, pts, ws: P.mass / S };
+    if (pts.length >= 3) {
+      let mx = pts[0], best = null;
+      pts.forEach((p) => { if (p.CL > mx.CL) mx = p; if (p.CL > 0.05 && (!best || p.f > best.f)) best = p; });
+      out.CLmax = 0.9 * Math.max(...up.map((p) => { const vc = veinCorr(p.cl, p.cd, p.cm || 0); return vc ? vc.cl : p.cl; }));   // aile droite : CLmax ≈ 0,9 Clmax du profil
+      if (out.CLmax > 0.05) out.Vs = Math.sqrt((2 * W) / (rho * S * out.CLmax));
+      if (best) { out.best = best; out.Vf = Math.sqrt((2 * W) / (rho * S * best.CL)); }
+    }
+    const CLreq = (2 * W) / (rho * P.U * P.U * S);
+    out.CLreq = CLreq;
+    // incidence de vol en palier à la vitesse du vent, par interpolation sur la polaire 3D (partie montante)
+    for (let k = 1; k < pts.length; k++) {
+      const p = pts[k - 1], q = pts[k];
+      if (q.CL < p.CL) break;
+      if (CLreq >= p.CL && CLreq <= q.CL) { const t = (CLreq - p.CL) / Math.max(1e-9, q.CL - p.CL); out.aLevel = p.a + t * (q.a - p.a); out.fLevel = p.f + t * (q.f - p.f); break; }
+    }
+    return out;
+  }
   function valReport() {
     if (!valCase || !Ph) return '';
     const pr = valCase.pr, rf = pr.ref, pg = Ph.pgk;
@@ -4390,8 +4803,8 @@ void main(){
     const gap = (v, ref) => { const e = (v / ref - 1) * 100; return '<span class="' + (Math.abs(e) <= 7 ? 'ok' : 'off') + '">écart ' + (e >= 0 ? '+' : '−') + fr(Math.abs(e), 0) + ' %</span>'; };
     const parts = [];
     if (rf.cd) {
-      const b = blockage(cdS);
-      parts.push('Cd mesuré <b>' + fr(cdS, 2) + '</b>, corrigé du confinement <b>' + fr(b.cd, 2) + '</b>, référence ' + fr(rf.cd, 2) + ', ' + gap(b.cd, rf.cd));
+      const cyl = P.type === 'ellipse', b = cyl ? blockage(cdS) : airfoilBlockage(cdS), dg = cyl ? 2 : 3;
+      parts.push('Cd mesuré <b>' + fr(cdS, dg) + '</b>, corrigé du confinement <b>' + fr(b.cd, dg) + '</b>, référence ' + fr(rf.cd, dg) + (rf.cdAlt ? ' (XFOIL)' : '') + ', ' + gap(b.cd, rf.cd));
     }
     if (rf.st) {
       if (stVal) { const b = blockage(cdS), stc = stVal / (1 + b.e); parts.push('St mesuré <b>' + fr(stVal, 3) + '</b>, corrigé <b>' + fr(stc, 3) + '</b>, référence ' + fr(rf.st, 3) + ', ' + gap(stc, rf.st)); }
@@ -4585,14 +4998,39 @@ void main(){
     return 'soufflerie-' + String(cfgLabel()).replace(/[^\w.-]+/g, '_').replace(/_+/g, '_').slice(0, 60) + '-' + fr(P.alpha, 0) + 'deg';
   }
 
+
   /* ---------------- configurations enregistrées ------------------- */
   const CFG_KEY = 'soufflerie2d.configs';
   const CFG_SKIP = { engine: 1, gk: 1, look: 1 };
   function cfgSnapshot() {
     const o = {};
     Object.keys(DEF).forEach((k) => { if (!CFG_SKIP[k]) o[k] = P[k]; });
-    if (P.type === 'custom') { o.customPts = P.customPts; o.customT = P.customT; o.customName = P.customName; }
+    if (P.type === 'custom') { o.customPts = P.customPts; o.customT = P.customT; o.customName = P.customName; if (P.customLib) o.customLib = P.customLib; }
     return o;
+  }
+  // lien de partage : les réglages qui diffèrent des valeurs par défaut, en JSON encodé base64url après #c=
+  const SHARE_BASE = 'https://thecream90.github.io/soufflerie-2d/';
+  function cfgDiff() {
+    const s = cfgSnapshot(), o = {};
+    Object.keys(s).forEach((k) => { if (!(k in DEF) || s[k] !== DEF[k]) o[k] = s[k]; });
+    if (o.customPts) {
+      if (P.customLib) delete o.customPts;
+      else o.customPts = o.customPts.map((p) => [+p[0].toFixed(5), +p[1].toFixed(5)]);
+    }
+    return o;
+  }
+  function b64uEnc(str) { const b = new TextEncoder().encode(str); let s = ''; for (let i = 0; i < b.length; i++) s += String.fromCharCode(b[i]); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+  function b64uDec(t) { t = t.replace(/-/g, '+').replace(/_/g, '/'); while (t.length % 4) t += '='; const s = atob(t), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return new TextDecoder().decode(b); }
+  function shareURL() {
+    const own = /^https?:$/.test(location.protocol) && !/(claude|anthropic|claudeusercontent)\./.test(location.hostname);
+    return (own ? location.origin + location.pathname : SHARE_BASE) + '#c=' + b64uEnc(JSON.stringify(cfgDiff()));
+  }
+  function applyShareHash() {
+    const h = location.hash || '';
+    if (h.indexOf('#c=') !== 0) return false;
+    try { const o = JSON.parse(b64uDec(h.slice(3))); if (cfgApply(o)) { showNotice('Configuration du lien chargée.', 4000); return true; } } catch (e) { /* lien abîmé : on garde les réglages par défaut */ }
+    showNotice('Lien de configuration illisible : réglages par défaut.', 6000);
+    return false;
   }
   function cfgLoadAll() { try { const a = JSON.parse(localStorage.getItem(CFG_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
   function cfgSaveAll(a) { try { localStorage.setItem(CFG_KEY, JSON.stringify(a)); return true; } catch (e) { return false; } }
@@ -4612,12 +5050,15 @@ void main(){
         if (sp && sp.min !== undefined) v = clamp(v, sp.min, sp.max);
       } else if (typeof v === 'string') {
         if (k === 'res' && !own(RES, v)) return;
-        if (sp && sp.opts && !sp.opts.some((op) => op[0] === v)) return;
+        if (sp && sp.opts && !(k === 'type' && v === 'custom') && !sp.opts.some((op) => op[0] === v)) return;
         if (k === 'type' && v !== 'custom' && !SPEC.wing[0].opts.some((op) => op[0] === v)) return;
       }
       P[k] = v; n++;
     });
-    if (o.type === 'custom' && Array.isArray(o.customPts) && o.customPts.length > 5) { P.customPts = o.customPts; P.customT = +o.customT || 10; P.customName = String(o.customName || 'profil importé').slice(0, 60); }
+    const lib = o.type === 'custom' && typeof o.customLib === 'string' ? libProfile(o.customLib) : null;
+    const okPts = (a) => Array.isArray(a) && a.length > 5 && a.length < 5000 && a.every((p) => Array.isArray(p) && p.length >= 2 && isFinite(p[0]) && isFinite(p[1]) && Math.abs(p[0]) < 10 && Math.abs(p[1]) < 10);
+    if (lib) { P.customPts = lib.pts; P.customT = lib.t; P.customName = lib.name; P.customLib = lib.k; }
+    else if (o.type === 'custom' && okPts(o.customPts)) { P.customPts = o.customPts.map((p) => [+p[0], +p[1]]); P.customT = clamp(+o.customT || 10, 0.5, 60); P.customName = String(o.customName || 'profil importé').slice(0, 60); P.customLib = ''; }
     else if (P.type === 'custom' && !P.customPts) P.type = 'naca';
     if (!n) return false;
     P.look = deriveLook();
@@ -4690,6 +5131,7 @@ void main(){
     document.querySelectorAll('#qTool button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === tool)));
   }
 
+
   /* ================================================================
      Boucle principale
   ================================================================ */
@@ -4721,7 +5163,7 @@ void main(){
         if (P.parts) stepParticles(n);
         updateMean(n);
         if (rake && roFrame % 3 === 0) computeRake();
-        updateSweep();
+        updateSweep(); updateConv();
         simMs = tB - tA; PROF.sim += tB - tA; PROF.smoke += tC - tB; PROF.part += performance.now() - tC; PROF.frames++;
       }
       fpsSteps += n;
@@ -4746,13 +5188,16 @@ void main(){
     if (P.parts) drawParticles(n);
     const tG = performance.now();
     drawOverlays();
+    if (rec) recFrame();
     // budget de calcul adaptatif : on vise ~45 images/s, le reste du temps va au solveur
     const gap = now - prevNow; prevNow = now;
     if (gap > 4 && gap < 120) { ivl += (gap - ivl) * 0.1; simBudget = clamp(simBudget + (22 - ivl) * 0.12, 3, 18); }
     PROF.stations += tE - tD; PROF.field += tF - tE; PROF.blit += tG - tF; PROF.over += performance.now() - tG; PROF.all++;
     if (++roFrame % 6 === 0) { updateReadouts(); updateCbar(); }
+    if (roFrame % 60 === 0) renderHW();
     if (roFrame % 3 === 0) { drawTimeChart(); drawPolarChart(); drawCpChart(); if (roFrame % 6 === 0) drawRakeChart(); }
   }
+
 
   /* ================================================================
      Construction de la page
@@ -4783,11 +5228,21 @@ void main(){
       host.appendChild(b);
     });
     addChips($('#chipsEx'), PRESETS); addChips($('#chipsVal'), VALID);
+    (typeof AIRFOIL_LIB !== 'undefined' ? AIRFOIL_LIB : []).forEach((a) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.dataset.name = a.name; b.setAttribute('aria-pressed', 'false');
+      const t = document.createElement('b'); t.textContent = a.name;
+      const u = document.createElement('span'); u.textContent = a.sub;
+      b.append(t, u);
+      b.addEventListener('click', () => { applyLib(a.k); b.setAttribute('aria-pressed', 'true'); });
+      $('#chipsLib').appendChild(b);
+    });
 
     const tabs = [...document.querySelectorAll('.tabs button')];
     const selTab = (b) => {
       tabs.forEach((x) => { x.setAttribute('aria-selected', String(x === b)); x.tabIndex = x === b ? 0 : -1; });
       document.querySelectorAll('.tabpane').forEach((p) => (p.hidden = p.id !== 'tab-' + b.dataset.tab));
+      if (b.dataset.tab === 'sim') { renderHW(); setConvUI(); }
     };
     tabs.forEach((b, i) => {
       b.addEventListener('click', () => selTab(b));
@@ -4821,6 +5276,7 @@ void main(){
     $('#btnImport').addEventListener('click', () => $('#datFile').click());
     $('#datFile').addEventListener('change', (e) => { const f = e.target.files && e.target.files[0]; if (f) loadAirfoilFile(f); e.target.value = ''; });
     $('#swGo').addEventListener('click', () => { sweep.active ? stopSweep(true) : startSweep($('#swVar').value); });
+    $('#cvGo').addEventListener('click', () => { conv.active ? stopConv('Étude arrêtée.') : startConv(); });
     $('#swClear').addEventListener('click', () => { polar = []; polarSig = ''; setSweepUI(); });
     $('#swVar').addEventListener('change', () => {
       const h = $('#swVar').value === 'h';
@@ -4837,6 +5293,17 @@ void main(){
       showNotice(tool === 'rake' ? 'Coupe : cliquez dans la veine pour placer la verticale de mesure ; double clic pour l\'enlever.' : 'Sonde : cliquez dans la veine pour lire la vitesse et la pression en un point.', 4000);
     }));
     $('#btnShot').addEventListener('click', captureImage);
+    $('#btnRec').addEventListener('click', () => (rec ? stopRec() : startRec()));
+    $('#hwBench').addEventListener('click', hwBench);
+    $('#hwCopy').addEventListener('click', (e) => copyText(hwText(), e.currentTarget));
+    const lp = $('#lsPick');
+    LESSONS.forEach((L, i) => { const o = document.createElement('option'); o.value = String(i); o.textContent = (i + 1) + '. ' + L.t; lp.appendChild(o); });
+    lp.addEventListener('change', () => lessonGo(+lp.value));
+    $('#btnLesson').addEventListener('click', () => lessonOpen($('#lesson').hidden));
+    $('#lsClose').addEventListener('click', () => { lessonOpen(false); $('#btnLesson').focus(); });
+    $('#lsPrev').addEventListener('click', () => lessonGo(lessonI - 1));
+    $('#lsNext').addEventListener('click', () => lessonGo(lessonI + 1));
+    $('#lsAct').addEventListener('click', () => { const L = LESSONS[lessonI]; if (L && L.act) L.act.fn(); });
 
     // références, export
     $('#polRef').addEventListener('click', togglePolRef);
@@ -4859,6 +5326,28 @@ void main(){
       cfgRender();
     });
     $('#cfgName').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('#cfgSave').click(); });
+    $('#cfgShare').addEventListener('click', (e) => {
+      const url = shareURL(), inp = $('#cfgShareUrl');
+      inp.value = url; inp.hidden = false;
+      copyText(url, e.currentTarget);
+      $('#cfgShareState').textContent = url.indexOf(SHARE_BASE) === 0 && !/github\.io$/.test(location.hostname) ? 'Le lien ouvre la version publiée sur GitHub Pages.' : '';
+    });
+    $('#cfgShareUrl').addEventListener('focus', (e) => e.target.select());
+    // lien vers l'autre langue : la configuration en cours suit le lien
+    const ll = document.getElementById('langLink');
+    if (ll) {
+      const rel = ll.dataset.langHref || 'en/', toEn = rel === 'en/';
+      ll.lang = toEn ? 'en' : 'fr'; ll.hreflang = ll.lang;
+      const target = () => {
+        if (location.protocol === 'file:') return toEn ? 'en/index.html' : '../index.html';
+        const own = /^https?:$/.test(location.protocol) && !/(claude|anthropic|claudeusercontent)\./.test(location.hostname);
+        return own ? rel : SHARE_BASE + (toEn ? 'en/' : '');
+      };
+      const upd = () => { ll.href = target() + '#c=' + b64uEnc(JSON.stringify(cfgDiff())); };
+      ll.addEventListener('pointerdown', upd); ll.addEventListener('focus', upd); ll.addEventListener('click', upd);
+      ll.href = target();
+      if (!/^https?:$/.test(location.protocol) || /(claude|anthropic|claudeusercontent)\./.test(location.hostname)) ll.target = '_blank';
+    }
     $('#cfgCopy').addEventListener('click', (e) => { const txt = JSON.stringify(cfgSnapshot()); $('#cfgPaste').value = txt; copyText(txt, e.currentTarget); });
     $('#cfgApply').addEventListener('click', () => {
       let o = null;
@@ -4880,6 +5369,94 @@ void main(){
     setResolution(P.res);
     requestAnimationFrame(frame);
   }
+
+  /* ---------------- vidéo de la veine ----------------------------- */
+  let rec = null;
+  function recSupported() { return typeof MediaRecorder !== 'undefined' && typeof HTMLCanvasElement !== 'undefined' && !!HTMLCanvasElement.prototype.captureStream; }
+  function startRec() {
+    if (!recSupported()) { showNotice('Ce navigateur ne sait pas filmer une page : utilisez Capture, ou l\'enregistreur d\'écran du système.', 6000); return; }
+    const sc = Math.min(1, 1280 / W), cv = document.createElement('canvas');
+    cv.width = Math.max(2, Math.round((W * sc) / 2) * 2); cv.height = Math.max(2, Math.round((H * sc) / 2) * 2);
+    const ctx = cv.getContext('2d');
+    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cv.width, cv.height);
+    let stream, mr;
+    const types = ['video/mp4;codecs=avc1', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
+    const type = types.find((t) => { try { return MediaRecorder.isTypeSupported(t); } catch (e) { return false; } }) || '';
+    try { stream = cv.captureStream(30); mr = new MediaRecorder(stream, type ? { mimeType: type, videoBitsPerSecond: 6e6 } : undefined); }
+    catch (e) { showNotice('Enregistrement vidéo impossible ici.', 5000); return; }
+    const chunks = [];
+    mr.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+    mr.onstop = () => {
+      stream.getTracks().forEach((t) => t.stop());
+      const t = mr.mimeType || type || 'video/webm';
+      if (!chunks.length) { showNotice('Vidéo vide : laissez tourner le calcul pendant l\'enregistrement.', 5000); return; }
+      saveFile(fileStem() + (t.indexOf('mp4') >= 0 ? '.mp4' : '.webm'), new Blob(chunks, { type: t.split(';')[0] }));
+    };
+    try { mr.start(1000); } catch (e) { showNotice('Enregistrement vidéo impossible ici.', 5000); return; }
+    rec = { cv, ctx, mr, t0: performance.now(), lab: -1 };
+    if (!running) { running = true; syncTransport(); }
+    recButton();
+  }
+  function stopRec() {
+    if (!rec) return;
+    const r = rec; rec = null;
+    try { r.mr.stop(); } catch (e) { }
+    recButton();
+  }
+  function recFrame() {
+    const r = rec, c = r.ctx, w = r.cv.width, h = r.cv.height;
+    c.fillStyle = '#000'; c.fillRect(0, 0, w, h);
+    if (lbm.gpu && glHost()) c.drawImage(glHost(), 0, 0, w, h);
+    c.drawImage(view, 0, 0, w, h);
+    const s = Math.floor((performance.now() - r.t0) / 1000);
+    if (s >= 60) { stopRec(); return; }
+    if (s !== r.lab) { r.lab = s; recButton(); }
+  }
+  function recButton() {
+    const b = document.getElementById('btnRec'); if (!b) return;
+    b.setAttribute('aria-pressed', String(!!rec));
+    b.textContent = rec ? 'Arrêter ' + Math.floor(rec.lab / 60) + ':' + String(Math.max(0, rec.lab) % 60).padStart(2, '0') : 'Vidéo';
+  }
+
+  /* ---------------- diagnostic du matériel ------------------------- */
+  let hwBenchRes = null;
+  function hwRows() {
+    const g = gpuInfo || {}, nav = navigator || {};
+    const rows = [
+      ['Carte graphique', g.name || (g.ok ? 'nom masqué par le navigateur' : 'indisponible')],
+      ['WebGL2 et calcul flottant', g.ok ? (g.soft ? 'oui, rendu logiciel (lent)' : 'oui') : 'non' + (g.why ? ' (' + g.why + ')' : '')],
+      ['Taille de texture maximale', g.maxTex ? big(g.maxTex) + ' px' : '—'],
+      ['WebAssembly SIMD', WA ? 'oui' : 'non, calcul en JavaScript'],
+      ['Cœurs du processeur', nav.hardwareConcurrency ? String(nav.hardwareConcurrency) : '—'],
+      ['Mémoire annoncée', nav.deviceMemory ? nav.deviceMemory + ' Go' : '—'],
+      ['Moteur utilisé', lbm ? (lbm.gpu ? 'carte graphique, grille ×' + lbm.K : lbm.wasm ? 'processeur, WebAssembly SIMD' : 'processeur, JavaScript') : '—'],
+      ['Grille de calcul', lbm ? big(NX * (lbm.gpu ? lbm.K : 1)) + ' × ' + big(NY * (lbm.gpu ? lbm.K : 1)) + ' mailles' : '—'],
+      ['Vitesse actuelle', running && stepsPerSec > 0 ? fr(mlups(stepsPerSec), 1) + ' millions de mailles par seconde' : 'en pause'],
+    ];
+    if (hwBenchRes) rows.push(['Mesure', hwBenchRes]);
+    return rows;
+  }
+  function mlups(sps) { const K = lbm && lbm.gpu ? lbm.K : 1; return (sps * N * K * K * K) / 1e6; }   // un pas grossier = K pas fins sur K² fois plus de mailles
+  function renderHW() {
+    const el = document.getElementById('hwInfo'); if (!el || el.closest('[hidden]')) return;
+    el.replaceChildren(...hwRows().flatMap(([a, b]) => { const dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = a; dd.textContent = b; return [dt, dd]; }));
+  }
+  function hwBench() {
+    const st = $('#hwState');
+    if (sweep.active || conv.active) { st.textContent = 'Attendez la fin du balayage ou de l\'étude en cours.'; return; }
+    st.textContent = 'Mesure en cours pendant cinq secondes…';
+    const wasRun = running; running = true; syncTransport();
+    const s0 = lbm.steps, t0 = performance.now();
+    setTimeout(() => {
+      const sps = ((lbm.steps - s0) / (performance.now() - t0)) * 1000;
+      hwBenchRes = fr(mlups(sps), 1) + ' Mmailles/s, ' + big(Math.round(sps)) + ' pas/s, ' + fr(sps * (Ph ? Ph.dt : 0), 3) + ' × le temps réel';
+      st.textContent = 'Mesure faite. « Copier le diagnostic » donne un texte à joindre à un message.';
+      if (!wasRun) { running = false; syncTransport(); }
+      renderHW();
+    }, 5000);
+  }
+  function hwText() { return 'Soufflerie 2D, diagnostic\n' + hwRows().map(([a, b]) => a + ' : ' + b).join('\n') + '\nNavigateur : ' + (navigator.userAgent || '') + '\nÉcran : ' + screen.width + ' × ' + screen.height + ', densité ' + (window.devicePixelRatio || 1); }
+
   function captureImage() {
     let src = view;
     if (lbm.gpu) {
@@ -4920,6 +5497,8 @@ void main(){
   }
   window.__soufflerieReady = loadWasm().then((w) => {
     WA = w; pickEngine(); init();
+    applyShareHash();
+    window.addEventListener('hashchange', applyShareHash);
     if (gpuInfo.blockedMsg) showNotice('Au dernier lancement, la carte graphique a bloqué la page : calcul sur le processeur. Pour réessayer : onglet Calcul, Moteur de calcul.', 12000);
   });
 
@@ -4929,6 +5508,7 @@ void main(){
     advance(n) { const wasRun = running; running = false; let k = 0; if (geomDirty) rebuildGeometry(); if (airDirty || !Ph) physics(); while (k < n) { const m = runSteps(Math.min(n - k, 40), 1e9); if (!(m > 0)) break; k += m; } running = wasRun; return k; },
     hist() { const o = []; for (let k = 0; k < hCount; k++) { const i = (hHead - hCount + k + HN) % HN; o.push([hStep[i], hCl[i], hCd[i]]); } return o; },
     resetFlow: () => resetFlow(), get mot() { return mot; }, get rakeData() { return rakeData; }, get cdWake() { return cdWakeS; }, get valCase() { return valCase; }, recircLength: () => recircLength(), get polar() { return polar; }, get gpuMs() { return gpuMs; } };
+
 })();
 
 </script>

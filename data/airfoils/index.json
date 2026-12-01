@@ -1,0 +1,14 @@
+[
+  {"k": "clarky", "name": "Clark Y", "sub": "Ryan NYP « Spirit of St. Louis » (1927)"},
+  {"k": "usa35b", "name": "USA 35B", "sub": "Piper J-3 Cub et PA-18 Super Cub"},
+  {"k": "ls417", "name": "NASA GA(W)-1", "sub": "LS(1)-0417, Piper PA-38 Tomahawk"},
+  {"k": "nlf416", "name": "NASA NLF(1)-0416", "sub": "laminaire naturel, aviation légère"},
+  {"k": "naca632615", "name": "NACA 63₂-615", "sub": "série 6, laminaire"},
+  {"k": "goe398", "name": "Göttingen 398", "sub": "profil historique allemand"},
+  {"k": "raf15", "name": "RAF 15", "sub": "profil très mince, Royal Aircraft Factory"},
+  {"k": "e387", "name": "Eppler 387", "sub": "référence des essais à bas Reynolds"},
+  {"k": "s1223", "name": "Selig S1223", "sub": "très forte portance à bas Reynolds"},
+  {"k": "fx63137", "name": "Wortmann FX 63-137", "sub": "forte portance, vol lent"},
+  {"k": "sd7037", "name": "SD7037", "sub": "planeurs radiocommandés"},
+  {"k": "mh32", "name": "MH 32", "sub": "planeurs radiocommandés, 8,7 %"}
+]

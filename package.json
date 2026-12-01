@@ -1,0 +1,13 @@
+{
+  "name": "soufflerie-2d",
+  "private": true,
+  "description": "Soufflerie numérique 2D dans le navigateur (méthode de Boltzmann sur réseau)",
+  "license": "MIT",
+  "scripts": {
+    "build": "python3 build.py",
+    "test": "python3 build.py && node --test tests/*.test.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.49.1"
+  }
+}
