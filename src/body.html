@@ -1,0 +1,208 @@
+
+<div class="app" id="app">
+  <header class="bar">
+    <div class="brand">
+      <svg width="44" height="24" viewBox="0 0 44 24" fill="none" aria-hidden="true">
+        <path d="M3 14.5 C11 6.5, 25 5.5, 41 13 C27 15.5, 12 19, 3 14.5 Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+        <path d="M0 6 C11 3.5, 25 2, 37 4.5 M0 21 C12 23, 28 23.5, 43 20" stroke="currentColor" stroke-width="1" stroke-linecap="round" opacity=".5"/>
+      </svg>
+      <div>
+        <h1>Soufflerie 2D</h1>
+        <p>L'air autour d'une aile, calculé par la méthode de Boltzmann sur réseau</p>
+      </div>
+    </div>
+    <div class="grp" role="group" aria-label="Déroulement du calcul">
+      <button type="button" class="btn" id="btnPlay" aria-pressed="false"><svg width="14" height="14" viewBox="0 0 18 18" aria-hidden="true"></svg><span>Pause</span></button>
+      <button type="button" class="btn" id="btnStep" title="Avance d'un pas (touche S)">Pas à pas</button>
+      <button type="button" class="btn" id="btnReset">Redémarrer l'écoulement</button>
+    </div>
+    <div class="grp">
+      <button type="button" class="btn quiet" id="btnCfg" aria-expanded="false" aria-controls="cfgPop">Configurations</button>
+      <button type="button" class="btn quiet" id="btnTheme" title="Changer de thème">Thème : système</button>
+      <button type="button" class="btn quiet" id="btnFull" aria-pressed="false" title="Plein écran (touche F)">Plein écran</button>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="bench">
+      <section class="stage" aria-label="Veine d'essai">
+        <div class="cv">
+          <canvas id="glv" class="glv" aria-hidden="true" hidden></canvas>
+          <canvas id="view" tabindex="0" aria-label="Écoulement de l'air autour du profil. Clic ou flèches du clavier pour déplacer la mesure, Suppr pour l'effacer, molette pour changer l'incidence."></canvas>
+          <div class="badge" id="gpuBadge" role="status" hidden></div>
+          <div class="cbar" id="cbar" hidden aria-hidden="true">
+            <div id="cbarTitle"></div>
+            <canvas id="cbarCv" width="256" height="8"></canvas>
+            <div class="ticks"><span id="cbarLo"></span><span id="cbarMid"></span><span id="cbarHi"></span></div>
+          </div>
+          <div class="notice" id="notice" role="status" hidden></div>
+        </div>
+        <div class="stage-tools" role="toolbar" aria-label="Affichage de la veine">
+            <div class="tseg fields" id="qField" role="group" aria-label="Champ affiché">
+              <button type="button" data-v="vort">Vorticité</button><button type="button" data-v="press">Pression</button><button type="button" data-v="speed">Vitesse</button><button type="button" data-v="schl">Strioscopie</button><button type="button" data-v="none">Aucun</button>
+            </div>
+            <div class="tseg" role="group" aria-label="Moyenne dans le temps"><button type="button" id="qMean" aria-pressed="false" title="Moyenne glissante sur environ trois cordes de parcours">Moyenne</button></div>
+            <div class="tseg" id="qTool" role="group" aria-label="Outil de mesure">
+              <button type="button" data-v="probe" aria-pressed="true" title="Clic : vitesse et pression en un point">Sonde</button><button type="button" data-v="rake" aria-pressed="false" title="Clic : profil de vitesse le long d'une verticale">Coupe</button>
+            </div>
+            <div class="tseg"><button type="button" id="btnShot" title="Enregistrer l'image de la veine en PNG">Capture</button></div>
+          </div>
+      </section>
+
+      <section class="board" aria-label="Mesures">
+        <div class="gauges">
+          <div class="gauge" title="Incidence instantanée de l'aile"><span>Incidence</span><b id="oA">8,0<small>°</small></b></div>
+          <div class="gauge lift" title="Coefficient de portance"><span>Cl</span><b id="oCl">0,00</b></div>
+          <div class="gauge drag" title="Coefficient de traînée"><span>Cd</span><b id="oCd">0,000</b></div>
+          <div class="gauge" title="Moment de tangage autour du quart de corde, positif cabreur"><span>Cm au quart de corde</span><b id="oCm">0,000</b></div>
+          <div class="gauge" title="Rapport portance sur traînée"><span>Finesse</span><b id="oLD">—</b></div>
+          <div class="gauge lift" title="Force verticale par mètre d'envergure"><span>Portance</span><b><span id="oL">0</span><small>N/m</small></b></div>
+          <div class="gauge drag" title="Force horizontale par mètre d'envergure"><span>Traînée</span><b><span id="oD">0</span><small>N/m</small></b></div>
+          <div class="gauge" title="Point de la corde où s'applique la résultante (fraction de corde depuis le bord d'attaque)"><span>Centre de poussée</span><b id="oXcp">—</b></div>
+        </div>
+        <div class="readings">
+          <span>Re réel <b id="oReR">—</b></span>
+          <span>Re simulé <b id="oReS">—</b></span>
+          <span>Mach <b id="oMa">—</b></span>
+          <span>Temps simulé <b id="oT">0 ms</b></span>
+          <span>Strouhal <b id="oSt">stable</b></span>
+          <span>Décollement <b id="oSep">attaché</b></span>
+          <span id="oSps"></span>
+          <span class="hint">Dans la veine : clic pour mesurer, double clic pour effacer, molette pour l'incidence</span>
+        </div>
+        <div class="extra" id="oExtra" hidden></div>
+        <div class="warn" id="warn" hidden></div>
+      </section>
+    </div>
+
+    <section class="charts" aria-label="Relevés">
+      <div class="card">
+        <div class="card-head"><h2>Efforts en direct</h2></div>
+        <canvas class="chart" id="chTime" aria-label="Historique de la portance et de la traînée"></canvas>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 id="polarTitle">Polaire du profil</h2>
+          <button type="button" class="btn small" id="polRef" title="Garder la polaire actuelle en pointillés pour comparer">Garder en référence</button>
+          <button type="button" class="btn small quiet" id="polCsv">CSV</button>
+          <button type="button" class="btn small quiet" id="polCopy">Copier</button>
+        </div>
+        <div class="sweep" id="swBox">
+          <label>Variable
+            <select id="swVar"><option value="alpha" selected>incidence</option><option value="h">garde au sol</option></select>
+          </label>
+          <span id="swAlphaBox" class="sweep">
+            <label>de <input id="swA0" type="number" value="-6" min="-25" max="25" step="1">°</label>
+            <label>à <input id="swA1" type="number" value="20" min="-20" max="30" step="1">°</label>
+            <label>pas <select id="swSt"><option value="1">1°</option><option value="2" selected>2°</option><option value="3">3°</option></select></label>
+            <label class="chk"><input type="checkbox" id="swRet"> aller-retour</label>
+          </span>
+          <span id="swHBox" class="sweep" hidden>
+            <label>h/c de <input id="swH0" type="number" value="0.1" min="0.08" max="1.2" step="0.05"></label>
+            <label>à <input id="swH1" type="number" value="1" min="0.1" max="1.3" step="0.05"></label>
+            <label>pas <select id="swHSt"><option value="0.1">0,1</option><option value="0.15" selected>0,15</option><option value="0.25">0,25</option></select></label>
+          </span>
+          <label>Précision
+            <select id="swPrec"><option value="fast">rapide</option><option value="norm" selected>normale</option><option value="fine">fine</option></select>
+          </label>
+          <button type="button" class="btn primary" id="swGo">Lancer le balayage</button>
+          <button type="button" class="btn quiet" id="swClear">Effacer</button>
+        </div>
+        <div class="prog" id="swProg"><div id="swBar"></div></div>
+        <div id="swState">Aucune mesure</div>
+        <div class="refline" id="polRefLine" hidden><i></i><span id="polRefLab"></span></div>
+        <canvas class="chart" id="chPolar" aria-label="Polaire : portance et traînée en fonction de l'incidence"></canvas>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Pression sur le profil</h2>
+          <button type="button" class="btn small" id="cpRef" title="Garder la répartition actuelle en pointillés pour comparer">Garder en référence</button>
+          <button type="button" class="btn small quiet" id="cpCsv">CSV</button>
+          <button type="button" class="btn small quiet" id="cpCopy">Copier</button>
+        </div>
+        <div class="refline" id="cpRefLine" hidden><i></i><span id="cpRefLab"></span></div>
+        <canvas class="chart" id="chCp" aria-label="Coefficient de pression le long de la corde"></canvas>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Coupe verticale</h2>
+          <button type="button" class="btn small quiet" id="rkCsv">CSV</button>
+          <button type="button" class="btn small quiet" id="rkCopy">Copier</button>
+        </div>
+        <p class="sub" id="rkInfo">Choisissez l'outil Coupe dans la veine, puis cliquez à l'endroit à mesurer, par exemple une demi-corde derrière le bord de fuite.</p>
+        <canvas class="chart" id="chRake" aria-label="Profil de vitesse et de pression totale le long d'une verticale"></canvas>
+      </div>
+    </section>
+  </main>
+
+  <aside class="panel" aria-label="Réglages">
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" id="t-wing" data-tab="wing" aria-selected="true" aria-controls="tab-wing">Profil</button>
+      <button type="button" role="tab" id="t-setup" data-tab="setup" aria-selected="false" aria-controls="tab-setup">Montage</button>
+      <button type="button" role="tab" id="t-air" data-tab="air" aria-selected="false" aria-controls="tab-air">Air</button>
+      <button type="button" role="tab" id="t-view" data-tab="view" aria-selected="false" aria-controls="tab-view">Affichage</button>
+      <button type="button" role="tab" id="t-sim" data-tab="sim" aria-selected="false" aria-controls="tab-sim">Calcul</button>
+    </div>
+
+    <div class="tabpane" id="tab-wing" role="tabpanel" aria-labelledby="t-wing">
+      <details class="fold" id="foldEx" open>
+        <summary>Exemples</summary>
+        <div class="chips" id="chipsEx"></div>
+      </details>
+      <details class="fold" id="foldVal">
+        <summary>Cas de validation</summary>
+        <p class="note fold-note">Réglages comparés à des mesures publiées ; l'écart s'affiche sous les mesures.</p>
+        <div class="chips valid" id="chipsVal"></div>
+      </details>
+      <div class="ctls"></div>
+      <div class="import">
+        <input type="file" id="datFile" accept=".dat,.txt,.csv" hidden>
+        <button type="button" class="btn" id="btnImport">Importer un profil (.dat)</button>
+        <p class="note" id="importState">Coordonnées x y d'un profil réel, au format Selig ou Lednicer.</p>
+      </div>
+    </div>
+
+    <div class="tabpane" id="tab-setup" role="tabpanel" aria-labelledby="t-setup" hidden>
+      <div class="ctls"></div>
+      <div class="row-btn"><button type="button" class="btn" id="btnRefFree">Mesurer la référence hors sol</button></div>
+      <p class="note" id="refNote" style="margin-top:10px"></p>
+      <p class="note">L'effet de sol vient du coussin de pression entre l'aile et le sol : plus l'aile est basse, plus la portance monte, jusqu'au décrochage de l'écoulement sous l'aile. Avec un profil inversé, on retrouve le fond plat et l'aileron d'une voiture de course.</p>
+      <p class="note">Le bec à fente souffle de l'air rapide sur l'extrados et retarde le décrochage. Le tandem place une seconde aile dans le sillage de la première ; les efforts de chaque aile sont mesurés séparément.</p>
+      <p class="note">En mouvement, l'aile avant tourne autour de son quart de corde ou monte et descend. La fréquence réduite k compare la période du mouvement au temps que met l'air à parcourir la corde. Le cadre Polaire trace alors la boucle Cl(α) : son ouverture montre le décrochage dynamique ; en pilonnement, une traînée négative est une poussée.</p>
+    </div>
+
+    <div class="tabpane" id="tab-air" role="tabpanel" aria-labelledby="t-air" hidden>
+      <div class="ctls"></div>
+      <div class="blk-title">Air à cette altitude</div>
+      <dl class="facts" id="airInfo"></dl>
+      <p class="note" id="reNote"></p>
+    </div>
+
+    <div class="tabpane" id="tab-view" role="tabpanel" aria-labelledby="t-view" hidden>
+      <div class="ctls"></div>
+      <p class="note">Vorticité : bleu pour une rotation horaire, orange pour une rotation antihoraire. Pression : bleu pour une dépression, orange pour une surpression. Les flèches sur le profil montrent la pression qui pousse (rouge) ou qui aspire (bleu).</p>
+    </div>
+
+    <div class="tabpane" id="tab-sim" role="tabpanel" aria-labelledby="t-sim" hidden>
+      <div class="ctls"></div>
+      <p class="note" id="simNote"></p>
+      <p class="note">L'écoulement calculé est quasi incompressible. Au-delà de Mach 0,3, la portance et le moment affichés sont corrigés par la règle de Prandtl–Glauert (réglable dans l'onglet Air), sans ondes de choc.</p>
+      <p class="note">Près de la paroi, la viscosité de sous-maille est amortie : la couche limite reste laminaire au lieu de subir une traînée parasite. Si un réglage extrême fait diverger le calcul, il repart tout seul avec plus de viscosité numérique.</p>
+      <div class="row-btn" style="margin-top:14px"><button type="button" class="btn" id="btnDefaults">Réglages par défaut</button></div>
+    </div>
+  </aside>
+
+  <div class="pop" id="cfgPop" role="dialog" aria-label="Configurations" hidden>
+    <h2>Configurations</h2>
+    <div class="row"><input type="text" id="cfgName" placeholder="Nom de la configuration" maxlength="60"><button type="button" class="btn small primary" id="cfgSave">Enregistrer</button></div>
+    <ul id="cfgList"></ul>
+    <p class="empty" id="cfgEmpty">Aucune configuration enregistrée dans ce navigateur.</p>
+    <div class="row"><button type="button" class="btn small" id="cfgCopy">Copier les réglages</button><span class="sub" id="cfgCopyState"></span></div>
+    <label for="cfgPaste" class="sub">Coller des réglages copiés depuis la soufflerie</label>
+    <textarea id="cfgPaste" spellcheck="false"></textarea>
+    <div class="row"><button type="button" class="btn small" id="cfgApply">Appliquer</button><span class="sub" id="cfgPasteState"></span><button type="button" class="btn small quiet" id="cfgClose" style="margin-left:auto">Fermer</button></div>
+  </div>
+</div>
